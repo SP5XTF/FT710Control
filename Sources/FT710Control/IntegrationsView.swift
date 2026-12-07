@@ -72,9 +72,18 @@ private struct ServiceRow: View {
         return cfg.autoUpload ? Theme.ok : .orange
     }
 
+    /// Znaczenie kropki: zielona - wysyła sam, pomarańczowa - gotowy, ale wysyłka ręczna, czerwona - błąd, szara - brak ustawień.
+    private var colorHelp: String {
+        if !cfg.isConfigured { return L("Szara: serwis nie jest skonfigurowany") }
+        if cfg.lastError != nil { return L("Czerwona: ostatnia wysyłka się nie udała") }
+        return cfg.autoUpload ? L("Zielona: skonfigurowany, wysyła łączności automatycznie")
+                              : L("Pomarańczowa: skonfigurowany i działa, ale wysyłka automatyczna jest wyłączona - wysyłasz ręcznie")
+    }
+
     var body: some View {
         HStack(spacing: 8) {
             Circle().fill(color).frame(width: 8, height: 8)
+                .help(colorHelp)
             VStack(alignment: .leading, spacing: 1) {
                 HStack {
                     Text(cfg.service.name).bold()

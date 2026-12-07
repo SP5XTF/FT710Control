@@ -47,6 +47,8 @@ struct ContentView: View {
     @State private var pttLockedOut = false     // po limicie czasu: PTT nieaktywne do puszczenia przycisku
     @State private var showDiagnostics = false
     @State private var tab: BottomTab = .log
+    /// Zakładki odpięte do osobnych okien (Konfiguracja → Program albo przycisk obok zakładek).
+    @AppStorage(PanelPlacement.storageKey) private var detachedRaw = ""
     @State private var tuneStep = 500
     @State private var txStartedAt: Date?
     @State private var digitSelection: DigitSelection?
@@ -127,6 +129,7 @@ struct ContentView: View {
         )
         .onChange(of: txArmed) { armed in
             DiagnosticsHub.shared.txArmed = armed                // pomiar SWR (osobne okno) sprawdza zgodę
+            PanelHub.shared.txArmed = armed                     // zakładki w osobnych oknach
             if !armed { SWRSweep.shared.stop() }
             if !armed { cwHolder.manager.shutdownTX() }          // klucz CW zwolniony niezależnie od zakładki
             if !armed, rttyHolder.manager.transmitting { rttyHolder.manager.stopTX() }
@@ -149,7 +152,7 @@ struct ContentView: View {
             case .pota(let spot):
                 potaHolder.manager.select(spot)
             case .ft8(let decode):
-                tab = .ft8
+                show(.ft8)
                 ft8Holder.manager.select(decode)
             case .qsl:
                 openWindow(id: "logbook")                          // nowe potwierdzenia - okno dziennika
@@ -157,6 +160,13 @@ struct ContentView: View {
         }
         // Dwuklik spotu POTA - przejście do zakładki DZIENNIK.
         .onReceive(NotificationCenter.default.publisher(for: .showLogTab)) { _ in tab = .log }
+        // Zakładka przypięta z powrotem z osobnego okna - pokazana pod skopem.
+        // zakładka odpięta w Konfiguracji, gdy była pokazana pod skopem - nie pokazuj jej w dwóch miejscach
+        .onChange(of: detachedRaw) { _ in if isDetached(tab) { tab = .log } }
+        .onReceive(NotificationCenter.default.publisher(for: .panelDocked)) { note in
+            detachedRaw = UserDefaults.standard.string(forKey: PanelPlacement.storageKey) ?? ""
+            if let raw = note.userInfo?["panel"] as? String, let item = BottomTab(rawValue: raw) { show(item) }
+        }
         // QSO zapisane inną drogą (FT8, WSJT-X, zawody) - formularz dziennika nie trzyma już tej stacji.
         .onReceive(NotificationCenter.default.publisher(for: .qsoLogged)) { note in
             if let call = note.userInfo?["call"] as? String {
@@ -198,6 +208,15 @@ struct ContentView: View {
             hub.remote = remote; hub.catShare = shareBox.value
             hub.cluster = cluster; hub.cw = cwHolder.manager
             hub.txArmed = txArmed
+            // te same moduły dla zakładek odpiętych do osobnych okien
+            let panels = PanelHub.shared
+            panels.cat = cat; panels.audio = audio; panels.cluster = cluster
+            panels.sstv = sstvHolder.manager; panels.cw = cwHolder.manager; panels.rtty = rttyHolder.manager
+            panels.psk = pskHolder.manager; panels.ft8 = ft8Holder.manager; panels.pota = potaHolder.manager
+            panels.contest = contestHolder.manager
+            panels.txArmed = txArmed
+            panels.registered()
+            WSJTXBroadcaster.shared.restart()           // UDP jak WSJT-X (GridTracker, JTAlert), jeśli włączone
             uploader.attach(logbook)                    // automatyczna wysyłka nowych QSO do serwisów
             cat.startAutoConnect()                      // zapamiętany port radia
             rfScope.startIfEnabled()                    // waterfall domyślnie włączony
@@ -284,9 +303,33 @@ struct ContentView: View {
     private func openSpot(_ command: String?) {
         guard let command else { return }
         cluster.draftCommand = command
-        tab = .dxCluster
         NSApp.activate(ignoringOtherApps: true)
+        if PanelPlacement.isDetached(.dxCluster) { show(.dxCluster); return }   // okno klastra na wierzch
+        tab = .dxCluster
         NSApp.windows.first { $0.title == "FT-710 Control" }?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Pokazuje zakładkę: pod skopem albo - gdy jest odpięta - jej osobne okno (otwarte albo wyciągnięte na wierzch).
+    private func show(_ item: BottomTab) {
+        if item.canDetach, detachedRaw.split(separator: ",").contains(Substring(item.rawValue)) {
+            openWindow(id: "panel", value: item.rawValue)
+            return
+        }
+        tab = item
+        if bottomCollapsed { bottomCollapsed = false }
+    }
+
+    private func isDetached(_ item: BottomTab) -> Bool {
+        item.canDetach && detachedRaw.split(separator: ",").contains(Substring(item.rawValue))
+    }
+
+    /// Zakładka spod skopu do osobnego okna (zapamiętane); pod skopem wraca DZIENNIK.
+    private func detach(_ item: BottomTab) {
+        guard item.canDetach else { return }
+        PanelPlacement.setDetached(item, true)
+        detachedRaw = UserDefaults.standard.string(forKey: PanelPlacement.storageKey) ?? ""
+        if tab == item { tab = .log }
+        openWindow(id: "panel", value: item.rawValue)
     }
 
     /// Wysokość panelu zakładek pod skopem.
@@ -588,7 +631,7 @@ struct ContentView: View {
         var used: CGFloat = 0
         var visible: [BottomTab] = [], hidden: [BottomTab] = []
         for item in BottomTab.allCases {
-            let width = CGFloat(L(item.rawValue).count) * 8.2 + 36
+            let width = CGFloat(L(item.rawValue).count + (isDetached(item) ? 2 : 0)) * 8.2 + 36
             if hidden.isEmpty, used + width <= available { visible.append(item); used += width } else { hidden.append(item) }
         }
         return (visible, hidden)
@@ -967,8 +1010,9 @@ struct ContentView: View {
             HStack(spacing: 5) {
                 let split = tabsThatFit
                 ForEach(split.visible) { item in
-                    Button { tab = item; if bottomCollapsed { bottomCollapsed = false } } label: {
-                        Text(L(item.rawValue)).padding(.horizontal, 6)
+                    Button { show(item) } label: {
+                        // ↗ - zakładka w osobnym oknie (kliknięcie wyciąga okno na wierzch)
+                        Text(L(item.rawValue) + (isDetached(item) ? " ↗" : "")).padding(.horizontal, 6)
                     }
                     .buttonStyle(RigButtonStyle(selected: tab == item, height: 22, fontSize: 11))
                     .fixedSize()
@@ -978,7 +1022,7 @@ struct ContentView: View {
                     // zakładki, które się nie mieszczą (wąskie okno) - wybrana pokazuje swoją nazwę na przycisku
                     Menu {
                         ForEach(split.hidden) { item in
-                            Button(L(item.rawValue)) { tab = item; if bottomCollapsed { bottomCollapsed = false } }
+                            Button(L(item.rawValue) + (isDetached(item) ? " ↗" : "")) { show(item) }
                         }
                     } label: {
                         Text(split.hidden.contains(tab) ? L(tab.rawValue) + " ▾" : L("WIĘCEJ ▾"))
@@ -993,6 +1037,14 @@ struct ContentView: View {
                                 in: RoundedRectangle(cornerRadius: 5))
                 }
                 Spacer()
+                if tab.canDetach {
+                    Button { detach(tab) } label: {
+                        Image(systemName: "macwindow.badge.plus").font(.system(size: 14))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Theme.dim)
+                    .help(L("Otwórz tę zakładkę w osobnym oknie (zapamiętane - następnym razem też otworzy się w oknie)"))
+                }
                 AlertBellButton()
                 Button { showDiagnostics = true } label: {
                     Text(L("Diagnostyka USB")).padding(.horizontal, 6)
@@ -1064,16 +1116,19 @@ struct ContentView: View {
                 if let logInfo {
                     Text(logInfo).font(.caption).foregroundStyle(.secondary)
                 }
-                RecentQSOTable(qsos: Array(logbook.qsos.prefix(200)), myGrid: logbook.myGrid,
-                               selection: $selectedQSO, onEdit: { qso in editingQSO = qso },
-                               canFillFromQRZ: qrz.canLookup,
-                               onFillFromQRZ: { ids in
-                                   logInfo = L("Pobieranie danych z QRZ.com…")
-                                   Task { logInfo = await logbook.fillFromQRZ(ids: ids, qrz: qrz) }
-                               },
-                               onSpot: { qso in openSpot(qso.spotCommand) })
-                .equatable()                                    // bez przerysowań przy strojeniu radia
-                    .frame(maxHeight: .infinity)
+                // wpisany znak (3+ znaki) zawęża listę do łączności z tą stacją (jak w QSOStudio)
+                CallFilteredQSOs(draft: quickLogDraft, store: logbook) { qsos in
+                    RecentQSOTable(qsos: qsos, myGrid: logbook.myGrid,
+                                   selection: $selectedQSO, onEdit: { qso in editingQSO = qso },
+                                   canFillFromQRZ: qrz.canLookup,
+                                   onFillFromQRZ: { ids in
+                                       logInfo = L("Pobieranie danych z QRZ.com…")
+                                       Task { logInfo = await logbook.fillFromQRZ(ids: ids, qrz: qrz) }
+                                   },
+                                   onSpot: { qso in openSpot(qso.spotCommand) })
+                    .equatable()                                // bez przerysowań przy strojeniu radia
+                }
+                .frame(maxHeight: .infinity)
             }
             CallInfoCard(lookup: lookup, qrz: qrz, myGrid: logbook.myGrid, myCall: logbook.myCall)
                 .frame(width: 440)

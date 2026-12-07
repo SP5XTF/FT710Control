@@ -61,8 +61,10 @@ struct FT8View: View {
             HStack(spacing: 4) {
                 Image(systemName: "sun.max").font(.caption)
                 Slider(value: $ft8.brightness, in: -20...20).frame(width: 60)
+                    .wheelAdjust($ft8.brightness, in: -20...20, step: 1)
                 Image(systemName: "circle.lefthalf.filled").font(.caption)
                 Slider(value: $ft8.contrast, in: 10...70).frame(width: 60)
+                    .wheelAdjust($ft8.contrast, in: 10...70, step: 1)
             }
             .help(L("Jasność i kontrast wodospadu"))
             HStack(spacing: 4) {
@@ -468,7 +470,7 @@ struct FT8TransmitPanel: View {
                     .help(L("Tryb DXpedycji (Fox/Hound, jak w WSJT-X): wołanie Foxa powyżej 1000 Hz w 2. cyklu, R+raport na częstotliwości Foxa, po RR73 zapis QSO. Tylko gdy DXpedycja ogłasza tryb Fox/Hound - zwykłych stacji nie wołaj w tym trybie."))
                 Spacer(minLength: 4)
                 Button(L("Opcje…")) { showSequenceOptions = true }
-                    .help(L("Limit wywołań, wybór wołającego, następny wołający po QSO, Trzymaj TX, Wyłącz TX po 73"))
+                    .help(L("Limit wywołań, wybór wołającego, następny wołający po QSO, Trzymaj częstotliwość TX, Wyłącz TX po 73"))
                     .popover(isPresented: $showSequenceOptions, arrowEdge: .top) { sequenceOptions }
             }
             .controlSize(.small)
@@ -649,7 +651,7 @@ struct FT8SequenceOptionsForm: View {
             .help(L("Gdy na Twoje CQ odpowiada kilka stacji naraz - której odpowiedzieć najpierw. Odległość z lokatora stacji, a bez niego z położenia kraju (cty.dat)."))
             Toggle(L("Po QSO odpowiadaj następnemu wołającemu"), isOn: $ft8.answerNextCaller)
                 .help(L("Po QSO zaczętym od Twojego CQ TX zostaje włączony: w następnym cyklu odpowiedź kolejnej wołającej stacji (wg „Kilku wołających”), a gdy nikt nie woła - znowu CQ. Po QSO z Twojego wołania (S&P) działa „Wyłącz TX po 73”."))
-            Toggle(L("Trzymaj TX"), isOn: $ft8.holdTxFreq)
+            Toggle(L("Trzymaj częstotliwość TX"), isOn: $ft8.holdTxFreq)
                 .help(L("Dwuklik na stacji nie przenosi częstotliwości nadawania (praca split)"))
             Toggle(L("Wyłącz TX po 73"), isOn: $ft8.disableAfter73)
         }

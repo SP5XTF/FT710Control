@@ -47,7 +47,7 @@ struct ConfigurationView: View {
             case .radio: return L("Połączenie z FT-710 przez USB (port CAT i prędkość), automatyczne łączenie i limit czasu nadawania.")
             case .display: return L("Wygląd skopu RF i wodospadu: tryb (płaski / 3D), paleta, prędkość, skala, spoty DX Cluster i POTA na skopie.")
             case .cluster: return L("Węzeł DX Cluster (adres, port, logowanie), automatyczne łączenie i filtry spotów. Lista spotów i łączenie - zakładka DX CLUSTER.")
-            case .ft8: return L("Zachowanie sekwencji FT8/FT4 (limit wywołań, kolejność wołających, praca split) i zgłaszanie odebranych stacji do PSKReporter.")
+            case .ft8: return L("Zachowanie sekwencji FT8/FT4 (limit wywołań, kolejność wołających, praca split), zgłaszanie odebranych stacji do PSKReporter i wysyłanie danych do GridTracker / JTAlert.")
             case .cw: return L("Jak program nadaje CW: przez linię portu (DTR/RTS, dokładne tempo) albo przez klucz radia; sprawdzenie i poprawienie ustawień FT-710.")
             case .services: return L("Wysyłanie łączności i pobieranie potwierdzeń: LoTW, eQSL, QRZ Logbook, Club Log, HRDLog, WRL.")
             case .alerts: return L("Powiadomienia o stacjach i krajach: rodzaje alertów, źródła (DX Cluster, FT8, POTA, QSL), dźwięk, obserwowane znaki.")
@@ -112,6 +112,8 @@ struct ConfigurationView: View {
         case .cw:
             if let cw = hub.cw, let cat = hub.cat { CWKeyingSettings(cw: cw, cat: cat).frame(maxWidth: 520, alignment: .leading) } else { mainWindowNeeded }
         case .services:
+            WSJTXReceiveSettings(store: services.logbook)
+            Divider()
             IntegrationsView(uploader: services.uploader, store: services.logbook, embedded: true)
         case .alerts:
             AlertSettingsView(center: AlertCenter.shared)
@@ -210,6 +212,7 @@ struct ProgramSettings: View {
             Button(L("Zapisz raport diagnostyczny…")) { DiagnosticsHub.saveWithPanel() }
             Text(L("Jeden plik do zgłoszenia błędu na GitHubie (bez haseł)."))
                 .font(.caption).foregroundStyle(.secondary)
+            PanelPlacementSettings()
         }
         .formStyle(.grouped)
     }
@@ -292,7 +295,56 @@ struct FT8ConfigSection: View {
             TextField(L("Opis anteny wysyłany do PSKReporter (opcjonalnie)"), text: $ft8.pskAntenna)
                 .frame(width: 320)
                 .disabled(!ft8.pskEnabled)
+            Divider()
+            UDPOutSettings()
         }
         .frame(maxWidth: 560, alignment: .leading)
+    }
+}
+
+/// Wysyłanie UDP w formacie WSJT-X - GridTracker, JTAlert i inne programy „widzą” FT-710 Control jak WSJT-X.
+struct UDPOutSettings: View {
+    @AppStorage(WSJTXBroadcaster.enabledKey) private var enabled = false
+    @AppStorage(WSJTXBroadcaster.hostKey) private var host = "127.0.0.1"
+    @AppStorage(WSJTXBroadcaster.portKey) private var port = WSJTXBroadcaster.defaultPort
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(L("Wysyłaj dekody i łączności do GridTracker / JTAlert (UDP jak WSJT-X)"), isOn: $enabled)
+            HStack {
+                TextField(L("Adres"), text: $host).frame(width: 160)
+                TextField(L("Port"), value: $port, format: .number.grouping(.never)).frame(width: 80)
+                Button(L("Zastosuj")) { WSJTXBroadcaster.shared.restart() }
+            }
+            .disabled(!enabled)
+            Text(L("GridTracker: Settings → General → „UDP Port” (odbiór od WSJT-X) ustaw na ten sam port, domyślnie 2238. Port 2237 zostaw dla odbioru łączności z WSJT-X/JTDX w FT-710 Control (okno Dziennika). GridTracker pokazuje stacje z dekodów FT8/FT4 na mapie, oznacza zapisane łączności, a podwójne kliknięcie stacji w GridTracker wywołuje ją w FT-710 Control. Jeśli FT-710 Control samo wysyła łączności do LoTW, QRZ czy Club Log, nie włączaj tego samego w GridTracker - trafiłyby tam dwa razy."))
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .onChange(of: enabled) { _ in WSJTXBroadcaster.shared.restart() }
+    }
+}
+
+/// Odbiór łączności z WSJT-X / JTDX (UDP, „Logged ADIF”) - to samo ustawienie co w oknie Dziennika, tu łatwiej je znaleźć.
+struct WSJTXReceiveSettings: View {
+    @ObservedObject var store: LogbookStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L("Łączności z WSJT-X / JTDX")).font(.headline)
+            HStack(spacing: 12) {
+                Toggle(L("Odbieraj QSO z WSJT-X / JTDX"), isOn: $store.wsjtxEnabled)
+                HStack(spacing: 4) {
+                    Text(L("port UDP")).font(.caption)
+                    TextField("", value: $store.wsjtxPort, format: .number.grouping(.never))
+                        .frame(width: 70)
+                        .disabled(store.wsjtxEnabled)
+                }
+                Text(Lr(store.wsjtxStatus)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Text(L("W WSJT-X / JTDX: Settings → Reporting → UDP Server 127.0.0.1, port 2237. Po kliknięciu „OK” w oknie „Log QSO” łączność trafia do dziennika FT-710 Control (z danymi z QRZ, do automatycznej wysyłki do serwisów). Duplikaty są pomijane. Nie ustawiaj tego samego portu co „Wysyłaj do GridTracker / JTAlert”."))
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

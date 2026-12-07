@@ -275,3 +275,12 @@ struct ArrowKeyMonitor: NSViewRepresentable {
 
     }
 }
+
+extension View {
+    /// Kółko myszy (albo gładzik) nad suwakiem zmienia wartość o `step` na ząbek - jak w WSJT-X.
+    func wheelAdjust(_ value: Binding<Double>, in range: ClosedRange<Double>, step: Double) -> some View {
+        overlay(ScrollWheelCatcher(enabled: true) { steps in
+            value.wrappedValue = min(range.upperBound, max(range.lowerBound, value.wrappedValue + Double(steps) * step))
+        })
+    }
+}

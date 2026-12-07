@@ -38,6 +38,17 @@ if ! command -v swift >/dev/null 2>&1; then
     exit 1
 fi
 
+# Powtórzony klucz w słowniku tłumaczeń kompiluje się, ale wywraca program przy starcie - sprawdzamy wcześniej.
+for f in Sources/FT710Control/EnglishStrings.swift; do
+    # LC_ALL=C: porównanie bajtów - w polskim/UTF-8 locale grep w macOS gubił „…” i zgłaszał fałszywe powtórzenia
+    dups=$(LC_ALL=C grep -oE '^[[:space:]]*"([^"\\]|\\.)*"[[:space:]]*:' "$f" | LC_ALL=C sed -E 's/^[[:space:]]*//; s/[[:space:]]*:$//' | LC_ALL=C sort | LC_ALL=C uniq -d || true)
+    if [ -n "$dups" ]; then
+        echo "BŁĄD: powtórzone klucze w $f:" >&2
+        echo "$dups" >&2
+        exit 1
+    fi
+done
+
 echo "==> Kompilacja (Release, wersja ${VERSION})..."
 if ! swift build -c release ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"}; then
     if ! xcodebuild -version >/dev/null 2>&1; then

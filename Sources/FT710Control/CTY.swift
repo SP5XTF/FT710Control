@@ -10,12 +10,15 @@ final class CTYEntity: @unchecked Sendable {
     let continent: String
     let latitude: Double
     let longitude: Double       // + na wschód (w cty.dat + oznacza zachód - odwracamy przy odczycie)
+    /// Czas lokalny względem UTC w godzinach (+1 dla Polski; w cty.dat znak odwrotny - odwracamy przy odczycie).
+    let utcOffsetHours: Double
 
     init(name: String, prefix: String, waeOnly: Bool, cqZone: Int, ituZone: Int, continent: String,
-         latitude: Double, longitude: Double) {
+         latitude: Double, longitude: Double, utcOffsetHours: Double = 0) {
         self.name = name; self.prefix = prefix; self.waeOnly = waeOnly
         self.cqZone = cqZone; self.ituZone = ituZone; self.continent = continent
         self.latitude = latitude; self.longitude = longitude
+        self.utcOffsetHours = utcOffsetHours
     }
 }
 
@@ -60,7 +63,8 @@ final class CTYTable: @unchecked Sendable {
                                    prefix: rawPrimary.hasPrefix("*") ? String(rawPrimary.dropFirst()) : rawPrimary,
                                    waeOnly: rawPrimary.hasPrefix("*"), cqZone: cq, ituZone: itu,
                                    continent: parts[3].trimmingCharacters(in: .whitespacesAndNewlines),
-                                   latitude: lat, longitude: -lon)
+                                   latitude: lat, longitude: -lon,
+                                   utcOffsetHours: -(Double(parts[6].trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0))
             entityCount += 1
             if entitiesByPrefix[entity.prefix] == nil { entitiesByPrefix[entity.prefix] = entity }
             for alias in parts[8].split(separator: ",") {

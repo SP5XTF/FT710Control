@@ -84,14 +84,23 @@ struct FT710ControlApp: App {
                 .environmentObject(logbook)
                 .environmentObject(qrz)
                 .environmentObject(uploader)
+                .tabbableWindow(L("Dziennik łączności"))
         }
+
+        // Zakładka spod skopu w osobnym oknie (odpięta) - okno na zakładkę
+        WindowGroup(L("Zakładka"), id: "panel", for: String.self) { $raw in
+            PanelWindowView(tab: ContentView.BottomTab(rawValue: raw ?? "") ?? .dxCluster)
+        }
+        .defaultSize(width: 980, height: 520)
 
         Window(L("Pomoc FT-710 Control"), id: "help") {
             HelpView()
+                .tabbableWindow(L("Pomoc FT-710 Control"))
         }
 
         Window(L("Konfiguracja"), id: "config") {
             ConfigurationView()
+                .tabbableWindow(L("Konfiguracja"))
         }
         .defaultSize(width: 1110, height: 875)
         // szerokość stała (z zawartości), wysokość 600 pt i więcej - wcześniej zapamiętany wąski rozmiar
@@ -100,16 +109,19 @@ struct FT710ControlApp: App {
 
         Window(L("Kto mnie słyszy"), id: "heard") {
             HeardMeView()
+                .tabbableWindow(L("Kto mnie słyszy"))
         }
         .defaultSize(width: 1200, height: 720)
 
         Window(L("Pomiar SWR anteny"), id: "swr") {
             SWRSweepView()
+                .tabbableWindow(L("Pomiar SWR anteny"))
         }
         .defaultSize(width: 1000, height: 600)
 
         Window(L("Dziennik CAT"), id: "catlog") {
             CATLogWindow()
+                .tabbableWindow(L("Dziennik CAT"))
         }
         .defaultSize(width: 760, height: 520)
 

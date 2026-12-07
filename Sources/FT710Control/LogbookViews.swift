@@ -27,82 +27,184 @@ struct QuickLogView: View {
     @ObservedObject var qrz: QRZClient
     /// Szkic QSO poza widokiem - przełączenie zakładki nie kasuje wpisanych pól (widok znika, szkic zostaje).
     @ObservedObject var draft: QuickLogDraft
-    let openLogbook: () -> Void
+    /// Przycisk osobnego okna dziennika (nil - dziennik jest już w tym oknie).
+    var openLogbook: (() -> Void)? = nil
 
     @FocusState private var callFocused: Bool
     @State private var showManualQSO = false
 
     var body: some View {
-        GroupBox(L("Dziennik łączności")) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    TextField(L("Znak"), text: $draft.call)
-                        .font(.system(.body, design: .monospaced))
-                        .frame(width: 120)
-                        .focused($callFocused)
-                    Picker(L("Tryb"), selection: Binding(get: { draft.preset },
-                                                      set: { draft.preset = $0; draft.modeTouched = true; applyDefaultRST() })) {
-                        ForEach(LogModePreset.all) { Text($0.label).tag($0) }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 14) {
+                VStack(alignment: .leading, spacing: 10) {
+                    // 1. emisja i częstotliwość, znak, raporty
+                    HStack(alignment: .bottom, spacing: 12) {
+                        EntryField(L("Emisja")) {
+                            Picker("", selection: Binding(get: { draft.preset },
+                                                          set: { draft.preset = $0; draft.modeTouched = true; applyDefaultRST() })) {
+                                ForEach(LogModePreset.all) { Text($0.label).tag($0) }
+                            }
+                            .labelsHidden()
+                            .frame(width: 96)
+                        }
+                        EntryField(L("Pasmo / częstotliwość")) {
+                            HStack(spacing: 6) {
+                                Text(cat.activeFreq > 0 ? formatFrequency(cat.activeFreq) : "—")
+                                    .font(.system(size: 13, weight: .medium, design: .monospaced))
+                                Text(currentBand)
+                                    .font(.system(size: 13, weight: .bold))
+                                    .foregroundStyle(BandColors.color(currentBand))
+                            }
+                            .entryBox(height: 26)
+                            .frame(width: 170)
+                            .help(L("Częstotliwość z radia (CAT)"))
+                        }
+                        EntryField(L("Znak")) {
+                            TextField("", text: $draft.call)
+                                .textFieldStyle(.plain)
+                                .font(.system(size: 30, weight: .bold, design: .monospaced))
+                                .foregroundStyle(Theme.header)
+                                .focused($callFocused)
+                                .entryBox(height: 48, highlighted: callFocused)
+                                .frame(width: 250)
+                        }
+                        EntryField(L("RST nad.")) {
+                            TextField("", text: $draft.rstSent)
+                                .textFieldStyle(.plain)
+                                .font(.system(size: 26, weight: .medium, design: .monospaced))
+                                .entryBox(height: 48)
+                                .frame(width: 84)
+                        }
+                        EntryField(L("RST odb.")) {
+                            TextField("", text: $draft.rstRcvd)
+                                .textFieldStyle(.plain)
+                                .font(.system(size: 26, weight: .medium, design: .monospaced))
+                                .entryBox(height: 48)
+                                .frame(width: 84)
+                        }
                     }
-                    .labelsHidden()
-                    .frame(width: 90)
-                    TextField(L("RST nad."), text: $draft.rstSent).frame(width: 64)
-                    TextField(L("RST odb."), text: $draft.rstRcvd).frame(width: 64)
-                    TextField(L("Imię"), text: $draft.name).frame(width: 110)
-                    TextField(L("QTH"), text: $draft.qth).frame(width: 120)
-                    TextField(L("Lokator"), text: $draft.grid).frame(width: 80)
-                    TextField(L("Uwagi"), text: $draft.comment)
+                    // 2. dane stacji
+                    HStack(alignment: .bottom, spacing: 12) {
+                        EntryField(L("Imię")) {
+                            TextField("", text: $draft.name).textFieldStyle(.plain).entryBox(height: 32).frame(width: 200)
+                        }
+                        EntryField("QTH") {
+                            TextField("", text: $draft.qth).textFieldStyle(.plain).entryBox(height: 32).frame(width: 240)
+                        }
+                        EntryField(L("Lokator")) {
+                            TextField("", text: $draft.grid)
+                                .textFieldStyle(.plain)
+                                .font(.system(.body, design: .monospaced))
+                                .entryBox(height: 32)
+                                .frame(width: 120)
+                        }
+                    }
+                    // 3. czas, przyciski
+                    HStack(alignment: .bottom, spacing: 12) {
+                        EntryField(L("Początek (UTC)")) {
+                            HStack(spacing: 6) {
+                                DatePicker("", selection: Binding(get: { draft.startedAt ?? Date() },
+                                                                  set: { draft.startedAt = $0 }),
+                                           displayedComponents: [.date, .hourAndMinute])
+                                    .labelsHidden()
+                                    .datePickerStyle(.field)
+                                    .environment(\.timeZone, TimeZone(identifier: "UTC") ?? .current)
+                                    .help(L("Początek łączności w UTC - można zmienić, np. dla QSO wpisywanego po czasie"))
+                                Button { draft.startedAt = Date(); draft.endedAt = nil } label: { Image(systemName: "play.fill") }
+                                    .help(L("Początek QSO: teraz"))
+                            }
+                        }
+                        EntryField(L("Czas trwania")) {
+                            HStack(spacing: 6) {
+                                TimelineView(.periodic(from: .now, by: 1)) { context in
+                                    Text(durationText(now: context.date))
+                                        .font(.system(.body, design: .monospaced))
+                                        .entryBox()
+                                        .frame(width: 96)
+                                }
+                                Button { draft.endedAt = draft.endedAt == nil ? Date() : nil } label: {
+                                    Image(systemName: draft.endedAt == nil ? "stop.fill" : "arrow.counterclockwise")
+                                }
+                                .disabled(draft.startedAt == nil)
+                                .help(draft.endedAt == nil ? L("Koniec QSO: teraz (czas zatrzymany do zapisu)")
+                                                           : L("Wznów odliczanie - koniec QSO w chwili zapisu"))
+                            }
+                        }
+                        Button { save() } label: { Label(L("Zapisz"), systemImage: "square.and.arrow.down") }
+                            .controlSize(.large)
+                            .keyboardShortcut(.return, modifiers: [.command])
+                            .disabled(draft.call.isEmpty)
+                            .help(L("Zapisz łączność (Enter w dowolnym polu albo ⌘↩)"))
+                        Button { clear() } label: { Label(L("Wyczyść"), systemImage: "arrow.uturn.backward") }
+                            .controlSize(.large)
+                            .help(L("Wyczyść formularz (Esc)"))
+                        Button { openQRZ() } label: { Label("Web", systemImage: "magnifyingglass") }
+                            .controlSize(.large)
+                            .disabled(draft.call.count < 3)
+                            .help(L("Strona stacji na QRZ.com"))
+                        Button(L("Dodaj ręcznie…")) { showManualQSO = true }
+                            .controlSize(.large)
+                            .help(L("Łączność z innego radia albo z inną datą (np. 2 m, 70 cm, 23 cm): pasmo, data UTC, emisja, propagacja, radio i moc - z tym, co już wpisano w formularzu"))
+                            .sheet(isPresented: $showManualQSO) {
+                                ManualQSOView(store: store,
+                                              prefill: ManualQSOPrefill(call: draft.call, name: draft.name, qth: draft.qth,
+                                                                        grid: draft.grid, comment: draft.comment,
+                                                                        rstSent: draft.rstSent, rstRcvd: draft.rstRcvd,
+                                                                        start: draft.startedAt),
+                                              onSaved: { clear() })
+                            }
+                        if let openLogbook {
+                            Button {
+                                openLogbook()
+                            } label: {
+                                Text(verbatim: L("Otwórz dziennik ({1})", store.qsos.count))
+                            }
+                        }
+                    }
+                    // 4. uwagi na całą szerokość
+                    EntryField(L("Uwagi")) {
+                        TextField("", text: $draft.comment).textFieldStyle(.plain).entryBox(height: 30)
+                    }
                 }
                 .onSubmit { save() }
+                // informacje o stacji (jak w QLog): kraj, odległość, azymut, czas lokalny, czy już była
+                StationInfoBox(call: draft.call, grid: draft.grid, record: lookup.record, myGrid: store.myGrid,
+                               previous: draft.call.count >= 3 ? store.previous(call: draft.call) : [])
+                    .frame(width: 260)
+                    .frame(maxHeight: .infinity, alignment: .top)
+            }
+            .fixedSize(horizontal: false, vertical: true)       // wysokość wiersza = pola formularza (bez „pływania”)
 
-                HStack(spacing: 12) {
-                    Button(L("Zapisz QSO")) { save() }
-                        .disabled(draft.call.isEmpty)
-                    Button(L("Wyczyść")) { clear() }
-                    Button(L("Dodaj ręcznie…")) { showManualQSO = true }
-                        .help(L("Łączność z innego radia albo z inną datą (np. 2 m, 70 cm, 23 cm): pasmo, data UTC, emisja, propagacja, radio i moc - z tym, co już wpisano w formularzu"))
-                        .sheet(isPresented: $showManualQSO) {
-                            ManualQSOView(store: store,
-                                          prefill: ManualQSOPrefill(call: draft.call, name: draft.name, qth: draft.qth,
-                                                                    grid: draft.grid, comment: draft.comment,
-                                                                    rstSent: draft.rstSent, rstRcvd: draft.rstRcvd,
-                                                                    start: draft.startedAt),
-                                          onSaved: { clear() })
-                        }
-                    Text(infoLine)
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    if let message = draft.message.map(Lr) {
-                        Text(message).font(.caption).foregroundStyle(.secondary)
-                    }
-                    Button {
-                        openLogbook()
-                    } label: {
-                        Text(verbatim: L("Otwórz dziennik ({1})", store.qsos.count))
-                    }
-                }
-
-                if let ref = draft.activePOTARef {
-                    HStack(spacing: 6) {
-                        Image(systemName: "leaf").foregroundStyle(Theme.ok)
-                        Text(verbatim: "POTA: " + ref + (draft.potaPark.isEmpty ? "" : " – " + draft.potaPark))
-                            .font(.caption.bold())
-                        Button { draft.potaRef = "" } label: { Image(systemName: "xmark.circle") }
-                            .buttonStyle(.plain)
-                            .help(L("Usuń numer parku z tej łączności"))
-                        Text(L("zapis: SIG=POTA, SIG_INFO, POTA_REF")).font(.caption2).foregroundStyle(.secondary)
-                    }
-                }
-                if draft.call.count >= 3 {
-                    WorkedBeforeView(call: draft.call,
-                                     previous: store.previous(call: draft.call),
-                                     band: Bands.name(for: cat.activeFreq),
-                                     modeFamily: LogbookStore.modeFamily(mode: draft.preset.mode, submode: draft.preset.submode))
+            HStack(spacing: 10) {
+                Text(infoLine)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if let message = draft.message.map(Lr) {
+                    Text(message).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .padding(6)
+
+            if let ref = draft.activePOTARef {
+                HStack(spacing: 6) {
+                    Image(systemName: "leaf").foregroundStyle(Theme.ok)
+                    Text(verbatim: "POTA: " + ref + (draft.potaPark.isEmpty ? "" : " – " + draft.potaPark))
+                        .font(.caption.bold())
+                    Button { draft.potaRef = "" } label: { Image(systemName: "xmark.circle") }
+                        .buttonStyle(.plain)
+                        .help(L("Usuń numer parku z tej łączności"))
+                    Text(L("zapis: SIG=POTA, SIG_INFO, POTA_REF")).font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+            if draft.call.count >= 3 {
+                WorkedBeforeView(call: draft.call,
+                                 previous: store.previous(call: draft.call),
+                                 band: Bands.name(for: cat.activeFreq),
+                                 modeFamily: LogbookStore.modeFamily(mode: draft.preset.mode, submode: draft.preset.submode))
+            }
         }
+        .padding(8)
+        .onExitCommand { clear() }
         // Znak z kliknięcia stacji (skop / DX Cluster) - od razu albo po przejściu do tej zakładki.
         .onAppear { applyPrefill() }
         .onChange(of: store.prefillCall?.id) { _ in applyPrefill() }
@@ -118,6 +220,7 @@ struct QuickLogView: View {
             draft.autoFill.clear([("name", $draft.name), ("qth", $draft.qth), ("grid", $draft.grid)])
             // Dane stacji z QRZ (z opóźnieniem - nie pytamy o każdą wpisaną literę).
             if !cleaned.isEmpty { lookup.request(cleaned, using: qrz, debounce: true) }
+            if cleaned.isEmpty { draft.endedAt = nil }
         }
         .onChange(of: lookup.record) { record in
             // Uzupełnij tylko puste pola - wpisanego ręcznie nic nie nadpisujemy.
@@ -195,9 +298,13 @@ struct QuickLogView: View {
             return
         }
         let now = Date()
-        var qso = store.makeQSO(call: callsign, start: draft.startedAt ?? now, end: now, freqHz: cat.activeFreq,
+        let end = max(draft.endedAt ?? now, draft.startedAt ?? now)
+        var qso = store.makeQSO(call: callsign, start: draft.startedAt ?? now, end: end, freqHz: cat.activeFreq,
                                 preset: draft.preset, rstSent: draft.rstSent, rstRcvd: draft.rstRcvd, name: draft.name,
                                 qth: draft.qth, grid: draft.grid, comment: draft.comment, record: lookup.record)
+        // radio (ADIF MY_RIG): łączności z drugiego radia („Dodaj ręcznie…”) mają w tym polu jego nazwę -
+        // w dzienniku i eksporcie widać, z którego radia była łączność
+        if qso.extra["MY_RIG"] == nil { qso.extra["MY_RIG"] = "FT-710" }
         // Park POTA ze spotu: pola ADIF liczone przez POTA po wysłaniu dziennika (SIG/SIG_INFO i POTA_REF)
         if let ref = draft.activePOTARef {
             qso.extra["SIG"] = "POTA"
@@ -214,12 +321,27 @@ struct QuickLogView: View {
         draft.reset(preset: LogModePreset.forRadio(cat.modeCode))
         callFocused = true
     }
+
+    /// Czas trwania QSO: od początku do teraz (albo do zatrzymania przyciskiem ■).
+    private func durationText(now: Date) -> String {
+        guard let start = draft.startedAt else { return "00:00:00" }
+        let seconds = max(0, Int((draft.endedAt ?? now).timeIntervalSince(start)))
+        return String(format: "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+    }
+
+    private func openQRZ() {
+        let call = QRZClient.baseCall(draft.call)
+        guard !call.isEmpty, let url = URL(string: "https://www.qrz.com/db/" + call) else { return }
+        NSWorkspace.shared.open(url)
+    }
 }
 
 /// Wpisywane QSO (zakładka DZIENNIK) - obiekt żyje razem z oknem głównym, więc przejście na inną zakładkę
 /// i powrót nie kasuje znaku ani pozostałych pól.
 @MainActor
 final class QuickLogDraft: ObservableObject {
+    /// Koniec QSO zatrzymany przyciskiem ■ (nil - koniec w chwili zapisu).
+    @Published var endedAt: Date?
     /// Pola wypełnione z QRZ - czyszczone przy zmianie znaku (jeśli nie poprawione ręcznie).
     var autoFill = QRZAutoFill()
     @Published var call = ""
@@ -256,6 +378,7 @@ final class QuickLogDraft: ObservableObject {
         grid = ""
         comment = ""
         startedAt = nil
+        endedAt = nil
         modeTouched = false
         potaRef = ""
         potaPark = ""
@@ -990,6 +1113,32 @@ struct WorkedBeforeView: View {
                 Text(L("… i jeszcze {1} - pełna lista w oknie dziennika", previous.count - 3))
                     .font(.caption2).foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+
+/// Lista ostatnich łączności pod formularzem: przy wpisanym znaku (3+ znaki) tylko łączności z tą stacją.
+/// Osobny widok obserwuje szkic formularza - wpisywanie znaku nie przerysowuje okna głównego.
+struct CallFilteredQSOs<Content: View>: View {
+    @ObservedObject var draft: QuickLogDraft
+    @ObservedObject var store: LogbookStore
+    @ViewBuilder let content: ([QSO]) -> Content
+
+    var body: some View {
+        let call = draft.call
+        let filtering = QRZClient.baseCall(call).count >= 3
+        let qsos = filtering ? store.previous(call: call).sorted { $0.start > $1.start } : Array(store.qsos.prefix(200))
+        VStack(alignment: .leading, spacing: 4) {
+            if filtering {
+                HStack(spacing: 6) {
+                    Image(systemName: "line.3.horizontal.decrease.circle").foregroundStyle(Theme.accent)
+                    Text(qsos.isEmpty ? L("Brak łączności z {1} w dzienniku", call) : L("Łączności z {1}: {2}", call, qsos.count))
+                        .font(.caption.bold())
+                    Text(L("– wyczyść znak, żeby zobaczyć wszystkie")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            content(qsos)
         }
     }
 }

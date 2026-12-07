@@ -425,7 +425,7 @@ final class LogbookStore: ObservableObject {
     /// Powiadomienie „QSO zapisane” (ręcznie, FT8, zawody, WSJT-X) - np. formularz w zakładce DZIENNIK czyści
     /// wpisany znak, jeśli to ta sama stacja. Import pliku ADIF go nie wysyła.
     private func announceLogged(_ qso: QSO) {
-        NotificationCenter.default.post(name: .qsoLogged, object: nil, userInfo: ["call": qso.call])
+        NotificationCenter.default.post(name: .qsoLogged, object: nil, userInfo: ["call": qso.call, "id": qso.id])
     }
 
     /// Zbiorcza zmiana wielu łączności z jednym zapisem pliku.

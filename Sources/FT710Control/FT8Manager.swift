@@ -389,6 +389,7 @@ final class FT8Manager: ObservableObject {
         sequence(after: items)
         reportToPSK(items)
         AlertCenter.shared.ft8(items, band: band, dial: cat?.activeFreq ?? 0)
+        WSJTXBroadcaster.shared.sendDecodes(items)              // GridTracker / JTAlert (UDP jak WSJT-X)
     }
 
     /// Zgłoszenie nadawców z cyklu do PSKReporter: tylko znaki odczytane wprost (bez rozwinięć skrótów <…>),

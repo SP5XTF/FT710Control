@@ -103,6 +103,8 @@ Polski / English wybierasz w pasku stanu. Zmiana działa od razu, bez rozłącza
 
 **Układ okna – mniejsze ekrany**
 • **Wysokość dolnego panelu** (zakładki) zmieniasz, przeciągając uchwyt nad paskiem zakładek – wysokość jest zapamiętywana. **Dwuklik na uchwycie** albo **⌥⌘B** (menu Widok) zwija panel do samego paska zakładek; kliknięcie zakładki rozwija go z powrotem.
+• **Zakładki w osobnych oknach**: przycisk ⧉+ obok zakładek otwiera bieżącą zakładkę (DX CLUSTER, FT8/FT4, CW, POTA, PROPAGACJA, WIDMO AUDIO…) w osobnym oknie – można je postawić obok albo na drugim monitorze. Odpięta zakładka ma na pasku znak ↗, a jej kliknięcie wyciąga okno na wierzch. **Do okna głównego** w oknie zakładki przypina ją z powrotem. Wybór jest zapamiętywany; listę zakładek w oknach znajdziesz też w **Konfiguracja → Program**. DZIENNIK i AUDIO zostają zawsze w oknie głównym.
+• **Karty okien**: przycisk ⧉ w oknie zakładki albo na pasku okien Dziennika, Pomiaru SWR, Kto mnie słyszy, Dziennika CAT, Konfiguracji i Pomocy dołącza to okno jako **kartę** do innego (np. DX Cluster + POTA w jednym oknie) i odłącza je z powrotem. Okna same się nie łączą.
 • **Ramki lewej kolumny** (Pasmo, Tryb, RX DSP / Filtr, AGC, NR Mac) zwijasz kliknięciem tytułu – rzadko używane nie zabierają miejsca; stan jest zapamiętywany.
 • Gdy kolumna się nie mieści, widać pasek przewijania. Przy niskim oknie dolny panel sam oddaje miejsce górze (VFO, wskaźniki, skop).
 • **Wąskie okno** (od 1280 pt – mieści się na MacBooku Air bez zewnętrznego monitora): VFO-B pokazuje się jednym wierszem pod VFO-A (częstotliwość, tryb, TX przy SPLIT), a zakładki, które się nie mieszczą, są w menu **WIĘCEJ ▾** na końcu paska (wybrana pokazuje tam swoją nazwę).
@@ -132,6 +134,8 @@ Polski / English is selected in the status bar. The change is immediate and does
 
 **Window layout – smaller screens**
 • Change the **height of the bottom panel** (tabs) by dragging the handle above the tab bar – the height is remembered. **Double-click the handle** or **⌥⌘B** (View menu) collapses the panel to the tab bar alone; clicking a tab expands it again.
+• **Tabs in separate windows**: the ⧉+ button next to the tabs opens the current tab (DX CLUSTER, FT8/FT4, CW, POTA, PROPAGATION, AUDIO SPECTRUM…) in a separate window – place it alongside or on a second display. A detached tab shows ↗ in the tab bar, and clicking it brings its window to the front. **To main window** in the tab window docks it back. The choice is remembered; the list of detached tabs is also in **Configuration → Program**. LOG and AUDIO always stay in the main window.
+• **Window tabs**: the ⧉ button in a tab window or in the title bar of the Logbook, SWR sweep, Who hears me, CAT log, Configuration and Help windows adds that window as a **tab** to another one (e.g. DX Cluster + POTA in one window) and detaches it again. Windows never merge on their own.
 • Collapse the **left column boxes** (Band, Mode, RX DSP / Filter, AGC, NR Mac) by clicking their title – rarely used ones take no space; the state is remembered.
 • When a column does not fit, a scroll bar is shown. In a low window the bottom panel gives room to the top by itself (VFO, meters, scope).
 • **Narrow window** (from 1280 pt – fits a MacBook Air without an external monitor): VFO-B is shown as one row under VFO-A (frequency, mode, TX with SPLIT), and tabs that do not fit are in the **MORE ▾** menu at the end of the bar (the selected one shows its name there).
@@ -367,7 +371,10 @@ The scope shows the same data as the radio's display, read through the built-in 
                   bodyPL: """
 **Zapis łączności** (zakładka LOG)
 • Wpisz znak – po chwili dane z QRZ uzupełnią puste pola (imię, QTH, lokator). Tryb dobiera się do trybu radia, RST do trybu.
-• Enter lub **Zapisz QSO**. Częstotliwość i pasmo pochodzą z radia, czas w UTC (początek = wpisanie pierwszej litery znaku).
+• Enter, ⌘↩ albo **Zapisz**; **Esc** czyści formularz. Częstotliwość i pasmo pochodzą z radia, czas w UTC (początek = wpisanie pierwszej litery znaku; pole **Początek** można poprawić, ▶ ustawia „teraz”).
+• **Czas trwania** liczy się na bieżąco; ■ zatrzymuje koniec QSO (zapisany zostanie ten czas), ↺ wznawia odliczanie. **Web** otwiera stronę stacji na QRZ.com.
+• **Lista łączności pod formularzem** zawęża się do wpisywanego znaku (od 3 znaków): widać od razu wszystkie QSO z tą stacją i ich liczbę; wyczyszczenie znaku przywraca ostatnie łączności. Każde QSO dostaje w polu ADIF **MY_RIG** nazwę radia (FT-710); przy **Dodaj ręcznie…** – nazwę wpisaną w tym oknie (np. drugie radio na 2 m).
+• Ramka po prawej: **flaga i kraj**, kontynent, strefy CQ i ITU, **odległość i azymut** (krótka i długa droga – z lokatora, z QRZ albo ze środka kraju, wtedy z „≈”), **czas lokalny stacji** oraz czy stacja była już w dzienniku („Nowa stacja” albo liczba QSO i ostatnie).
 • Pod formularzem od razu widać, czy stacja już była: **NOWA STACJA**, **NOWE PASMO**, **NOWY TRYB** albo **ZROBIONE** (to pasmo i tryb), oraz ostatnie łączności z nią (data, pasmo, tryb, raporty). Znaki z dodatkami (`SP5XX/P`) są łączone ze znakiem podstawowym.
 • **Wpisywane QSO nie ginie**: znak i pozostałe pola zostają po przejściu na inną zakładkę i powrocie. Gdy ta sama stacja zostanie zalogowana inną drogą (FT8 po RR73/73, łączność z WSJT-X, ZAWODY), formularz czyści się sam i pokazuje „Zapisano … o … UTC”; inny, właśnie wpisywany znak zostaje nietknięty.
 
@@ -422,7 +429,10 @@ Dane: `~/Library/Application Support/FT710Control/logbook.json` (kopia przy każ
                   bodyEN: """
 **Logging a QSO** (LOG tab)
 • Type the call sign – after a moment QRZ data fills empty fields (name, QTH, grid). The mode follows the radio, RST follows the mode.
-• Press Enter or **Log QSO**. Frequency and band come from the radio, time is UTC (start = typing the first letter of the call).
+• Enter, ⌘↩ or **Save**; **Esc** clears the form. Frequency and band come from the radio, time is UTC (start = typing the first letter of the call; the **Start** field can be corrected, ▶ sets “now”).
+• **Duration** counts live; ■ stops the QSO end (that time is logged), ↺ resumes counting. **Web** opens the station's QRZ.com page.
+• **The QSO list under the form** narrows to the call being typed (3+ characters): all QSOs with that station and their count are shown at once; clearing the call brings back the recent QSOs. Every QSO gets the radio name (FT-710) in the ADIF **MY_RIG** field; with **Add manually…** – the name entered in that window (e.g. a second radio on 2 m).
+• The box on the right: **flag and entity**, continent, CQ and ITU zones, **distance and bearing** (short and long path – from the locator, from QRZ or from the entity's centre, then marked “≈”), the **station's local time**, and whether the station is already in the log (“New station” or the QSO count and the last one).
 • Below the form you immediately see whether the station was worked before: **NEW STATION**, **NEW BAND**, **NEW MODE** or **WORKED** (this band and mode), plus the latest QSOs with it (date, band, mode, reports). Calls with suffixes (`SP5XX/P`) are matched to the base call.
 • **The QSO being entered is kept**: the call and other fields stay when you switch to another tab and back. When the same station is logged another way (FT8 after RR73/73, a QSO from WSJT-X, CONTEST), the form clears itself and shows “Logged … at … UTC”; a different call you are typing is left untouched.
 
@@ -802,7 +812,7 @@ Zakładka **FT8/FT4**: odbiór i nadawanie emisji FT8 (cykl 15 s) i FT4 (cykl 7,
 • Gdy otwarta jest zakładka FT8/FT4, wodospad zajmuje **miejsce skopu RF** (ok. 72 s, prawie 5 cykli) – listy stacji mają wtedy cały panel zakładki. Po przejściu do innej zakładki skop wraca.
 • Najnowszy wiersz u góry; szara linia z czasem UTC to początek cyklu. Skala 0–3200 Hz.
 • **Lewy przycisk** – częstotliwość odbioru (zielony znacznik), **prawy przycisk** albo **Shift+kliknięcie** – nadawania (czerwony, przerywany; na skali klamra TX jest nad klamrą RX). Znaczniki można **przeciągać**. W panelu NADAWANIE: pole **TX** z krokiem 10 Hz oraz **TX = RX** i **RX = TX**. Zmiana w trakcie nadawania obowiązuje od następnego cyklu.
-• Gdzie nadawać: przy wołaniu CQ wybierz w wodospadzie wolne miejsce (bez sygnałów przez kilka cykli); przy odpowiadaniu na CQ możesz nadawać na częstotliwości stacji (domyślnie – dwuklik przenosi tam TX) albo z boku (**Trzymaj TX**).
+• Gdzie nadawać: przy wołaniu CQ wybierz w wodospadzie wolne miejsce (bez sygnałów przez kilka cykli); przy odpowiadaniu na CQ możesz nadawać na częstotliwości stacji (domyślnie – dwuklik przenosi tam TX) albo z boku (**Trzymaj częstotliwość TX** – jak „Hold Tx Freq” w WSJT-X).
 • Suwaki jasności (☼) i kontrastu (◑) wodospadu – w górnym rzędzie, obok przycisków pasm (razem z **Poziomem TX**).
 
 **Listy**
@@ -841,13 +851,21 @@ Jak to jest liczone:
 • **Auto-sekwencja:** po każdym cyklu program sam wybiera następny komunikat: lokator → raport (Tx2), raport → R+raport (Tx3), R+raport → RR73 (Tx4), RRR/RR73 → 73 (Tx5). Gdy na Twoje CQ odpowiada kilka stacji naraz, wybór ustawiasz w **Kilku wołających**: najsilniejszy (najwyższy SNR), najsłabszy, **najdalej** albo najbliżej. Odległość liczona od Twojego lokatora: z lokatora w komunikacie stacji, z lokatora, który podała wcześniej (CQ, Tx1) w tej sesji, a bez niego – z położenia kraju (cty.dat). Przy równej albo nieznanej odległości rozstrzyga wyższy SNR. W trakcie QSO pozostali wołający są pomijani (świecą na czerwono). Opcje sekwencji są pod przyciskiem **Opcje…** w panelu nadawania (pod nim podsumowanie aktualnych ustawień). **Limit wywołań** (3, 5, 9 albo bez limitu; domyślnie 5): tyle razy z rzędu program woła stację, która nie odpowiada (wywołanie i R-raport), potem wyłącza nadawanie z komunikatem „… nie odpowiada po N wywołaniach”; każda odpowiedź tej stacji liczy od nowa, CQ nie ma limitu (pilnuje go watchdog – 6 min). **Po QSO odpowiadaj następnemu wołającemu** (domyślnie włączone): po QSO zaczętym od Twojego CQ nadawanie się nie wyłącza – w następnym cyklu program odpowiada kolejnej wołającej stacji (wg „Kilku wołających”), a gdy nikt nie woła, wraca do CQ; „73” od stacji z właśnie zapisanego QSO nie przeszkadza. Po QSO z Twojego wołania (S&P) działa „Wyłącz TX po 73”.
 • **Dziennik:** po nadaniu RR73 albo 73 QSO jest zapisywane (raz na stację): FT8, albo MFSK/FT4; częstotliwość = dial + ton nadawania; raporty, lokator, kraj, strefy, odległość. Potem TX się wyłącza (**Wyłącz TX po 73**) – gdy stacja nie usłyszała RR73 i powtarza raport, kliknij **Włącz TX**, a RR73 pójdzie jeszcze raz (bez drugiego wpisu).
 • **Cykl:** 1. = :00 i :30, 2. = :15 i :45 (FT4: co 7,5 s). PTT włącza się na początku cyklu, dźwięk zaczyna się 0,5 s później – jak w WSJT-X (DT = 0). Włączenie TX do 2 s po początku cyklu nadaje jeszcze w nim (początek obcięty).
-• **Trzymaj TX** – dwuklik nie przenosi częstotliwości nadawania (split, Shift+kliknięcie w wodospad). Bez niego nadajesz na częstotliwości wołanej stacji.
+• **Trzymaj częstotliwość TX** – dwuklik nie przenosi częstotliwości nadawania (split, Shift+kliknięcie w wodospad). Bez niego nadajesz na częstotliwości wołanej stacji.
 • **Bezpieczeństwo:** **Zatrzymaj** przerywa natychmiast; **Włącz TX** wyłączone pozwala dokończyć bieżący komunikat. Cofnięcie „Odblokuj TX”, rozłączenie radia, zmiana pasma albo trybu – natychmiastowe zatrzymanie. **Watchdog** wyłącza TX po 6 min bez Twojej reakcji (każde kliknięcie albo postęp QSO liczy się od nowa). Działa też limit czasu nadawania radia.
 
 **PSKReporter**
 • Przełącznik **PSKReporter** (pod wodospadem, domyślnie włączony) zgłasza odebrane stacje do pskreporter.info – dzięki temu nadający widzą na mapie, gdzie ich słychać. To samo robi „Enable PSK Reporter Spotting” w WSJT-X; jeśli WSJT-X działa równolegle na tym samym dźwięku, włącz zgłaszanie tylko w jednym programie.
 • Zgodnie z zasadami serwisu: pakiet najwyżej co 5 minut (z losowym przesunięciem), każda stacja najwyżej raz na godzinę na danym paśmie i w danym trybie, jedno gniazdo UDP, częstotliwość = dial + ton. Zgłaszane są tylko znaki odczytane wprost – nie te rozwinięte ze skrótu `<…>`, ani Twoje własne komunikaty.
 • Wymaga znaku i lokatora w profilu stacji oraz połączenia z radiem (częstotliwość). Pole **antena** – opcjonalny opis anteny. Liczba obok to stacje zgłoszone od uruchomienia; podpowiedź pokazuje czas ostatniej wysyłki.
+
+**GridTracker i JTAlert**
+• FT-710 Control wysyła dane UDP w formacie WSJT-X, więc GridTracker, JTAlert i podobne programy widzą go jako kolejną instancję WSJT-X o nazwie „FT-710 Control”.
+• Włączenie: **Konfiguracja → FT8/FT4 → Wysyłaj dekody i łączności do GridTracker / JTAlert**; adres `127.0.0.1`, port **2238**. W GridTracker: **Settings → General → UDP Port** (odbiór od WSJT-X) ustaw na 2238. Po pierwszym cyklu FT8 stacje pojawiają się na mapie GridTrackera.
+• Port 2238, a nie standardowy 2237, jest celowy: na 2237 FT-710 Control sam odbiera łączności z WSJT-X/JTDX, a dwa programy nie mogą słuchać na jednym porcie.
+• Do GridTrackera trafia: status (częstotliwość, tryb, stacja DX, nadawanie), każdy dekod FT8/FT4 i zapisane łączności (QSO Logged i Logged ADIF) – GridTracker oznacza je jako zrobione.
+• Z GridTrackera: **podwójne kliknięcie stacji** wywołuje ją jak podwójne kliknięcie dekodu (nadawanie nadal wymaga „Odblokuj TX”), **Halt Tx** zatrzymuje nadawanie od razu.
+• Jeśli FT-710 Control sam wysyła łączności do LoTW, QRZ czy Club Log, nie włączaj tego samego w GridTrackerze – trafiłyby tam dwa razy.
 
 **Dekoder**
 • Biblioteka **ft8_lib** (Kārlis Goba YL3JG, MIT) z dodanym odejmowaniem zdekodowanych sygnałów (**Głębokość**: Szybka = 1 przebieg, Normalna = 2, Głęboka = 3) i pomiarem SNR jak w WSJT-X.
@@ -877,7 +895,7 @@ The **FT8/FT4** tab: receiving and transmitting FT8 (15 s cycle) and FT4 (7.5 s 
 • While the FT8/FT4 tab is open, the waterfall takes the **place of the RF scope** (about 72 s, almost 5 cycles) – the station lists get the whole tab panel. The scope returns when you switch to another tab.
 • Newest line at the top; the grey line with a UTC time marks the start of a cycle. Scale 0–3200 Hz.
 • **Left button** – receive frequency (green marker), **right button** or **Shift+click** – transmit frequency (red, dashed; on the scale the TX bracket sits above the RX bracket). Markers can be **dragged**. In the TRANSMIT panel: the **TX** field with 10 Hz steps, plus **TX = RX** and **RX = TX**. A change during transmission applies from the next period.
-• Where to transmit: when calling CQ pick a clear spot in the waterfall (no signals for a few periods); when answering a CQ you can transmit on the station's frequency (default – double-click moves TX there) or off to the side (**Hold TX**).
+• Where to transmit: when calling CQ pick a clear spot in the waterfall (no signals for a few periods); when answering a CQ you can transmit on the station's frequency (default – double-click moves TX there) or off to the side (**Hold Tx Freq**).
 • The waterfall brightness (☼) and contrast (◑) sliders – in the top row, next to the band buttons (together with **TX level**).
 
 **Lists**
@@ -916,13 +934,21 @@ How it is determined:
 • **Auto sequence:** after each period the program picks the next message: locator → report (Tx2), report → R+report (Tx3), R+report → RR73 (Tx4), RRR/RR73 → 73 (Tx5). When several stations answer your CQ at once, the choice is set in **Several callers**: strongest (highest SNR), weakest, **farthest** or nearest. Distance is measured from your locator: from the locator in the station's message, from the locator it sent earlier (CQ, Tx1) in this session, or otherwise from the country's position (cty.dat). With equal or unknown distance the higher SNR wins. During a QSO other callers are skipped (they show in red). The sequence options are under the **Options…** button in the transmit panel (a summary of the current settings below it). **Call limit** (3, 5, 9 or no limit; 5 by default): the program calls a station that does not answer this many times in a row (call and R-report), then stops transmitting with the message “… did not answer after N calls”; each answer from that station starts the count again, CQ has no limit (the watchdog takes care of it – 6 min). **After a QSO, answer the next caller** (on by default): after a QSO started from your CQ, transmitting does not stop – in the next period the program answers the next calling station (per “Several callers”), and if nobody calls it returns to CQ; a “73” from the station of the QSO just logged does not get in the way. After a QSO from your own call (S&P), “Disable TX after 73” applies.
 • **Logbook:** after RR73 or 73 is sent the QSO is logged (once per station): FT8, or MFSK/FT4; frequency = dial + transmit tone; reports, locator, country, zones, distance. Then TX turns off (**Disable TX after 73**) – if the station missed your RR73 and repeats the report, click **Start TX** and RR73 goes out again (without a second log entry).
 • **Period:** 1st = :00 and :30, 2nd = :15 and :45 (FT4: every 7.5 s). PTT is keyed at the start of the period and audio starts 0.5 s later – as in WSJT-X (DT = 0). Starting TX up to 2 s into a period still transmits in it (with the beginning cut).
-• **Hold TX** – double-click does not move the transmit frequency (split, Shift+click the waterfall). Without it you transmit on the called station's frequency.
+• **Hold Tx Freq** – double-click does not move the transmit frequency (split, Shift+click the waterfall). Without it you transmit on the called station's frequency.
 • **Safety:** **Halt** stops immediately; turning **Start TX** off lets the current message finish. Withdrawing “Enable TX”, disconnecting the radio, changing band or mode – immediate stop. The **watchdog** turns TX off after 6 min without your action (every click or QSO progress restarts it). The radio's transmit time limit also applies.
 
 **PSKReporter**
 • The **PSKReporter** switch (below the waterfall, on by default) reports received stations to pskreporter.info – so transmitting stations can see on the map where they are heard. This is what “Enable PSK Reporter Spotting” does in WSJT-X; if WSJT-X runs in parallel on the same audio, enable reporting in only one program.
 • Following the service rules: a packet at most every 5 minutes (with a random offset), each station at most once per hour per band and mode, a single UDP socket, frequency = dial + tone. Only calls decoded directly are reported – not those expanded from a `<…>` hash, nor your own messages.
 • Requires your call and locator in the station profile and a radio connection (frequency). The **antenna** field – an optional antenna description. The number next to it is stations reported since start-up; the tooltip shows the time of the last upload.
+
+**GridTracker and JTAlert**
+• FT-710 Control sends UDP data in the WSJT-X format, so GridTracker, JTAlert and similar programs see it as another WSJT-X instance named “FT-710 Control”.
+• To enable: **Configuration → FT8/FT4 → Send decodes and QSOs to GridTracker / JTAlert**; address `127.0.0.1`, port **2238**. In GridTracker set **Settings → General → UDP Port** (receiving from WSJT-X) to 2238. After the first FT8 cycle stations appear on the GridTracker map.
+• Port 2238 instead of the standard 2237 is deliberate: on 2237 FT-710 Control itself receives QSOs from WSJT-X/JTDX, and two programs cannot listen on the same port.
+• Sent to GridTracker: status (frequency, mode, DX station, transmitting), every FT8/FT4 decode and logged QSOs (QSO Logged and Logged ADIF) – GridTracker marks them as worked.
+• From GridTracker: **double-clicking a station** calls it like double-clicking a decode (transmitting still needs “Enable TX”), **Halt Tx** stops transmitting at once.
+• If FT-710 Control already uploads QSOs to LoTW, QRZ or Club Log, do not enable the same in GridTracker – they would be uploaded twice.
 
 **Decoder**
 • The **ft8_lib** library (Kārlis Goba YL3JG, MIT) with added subtraction of decoded signals (**Depth**: Fast = 1 pass, Normal = 2, Deep = 3) and WSJT-X-style SNR.
