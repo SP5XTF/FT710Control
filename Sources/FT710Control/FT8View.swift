@@ -73,6 +73,7 @@ struct FT8View: View {
                 Text("\(Int(ft8.txLevel * 100))%").font(.caption.monospacedDigit()).frame(width: 32, alignment: .trailing)
             }
             .help(L("Poziom dźwięku nadawania FT8/FT4 (ustaw tak, żeby ALC prawie nie wychylało)"))
+            ALCMeterView(meters: cat.meters, cat: cat)
             Spacer()
             cycleClock
         }
@@ -351,7 +352,7 @@ struct FT8DecodeList: View {
     /// Podpowiedź: wszystkie pasujące kategorie (także wyłączone) i kraj.
     private func help(_ d: FTDecode) -> String {
         var parts = d.highlights.map(\.name)
-        if d.workedOnBand { parts.append(L("Już w dzienniku na tym paśmie")) }
+        if d.workedOnBand { parts.append(L("Już w dzienniku na tym paśmie w {1}", d.mode.rawValue)) }
         if !d.country.isEmpty { parts.append(d.country) }
         return parts.joined(separator: " · ")
     }
@@ -450,6 +451,10 @@ struct FT8TransmitPanel: View {
                     .buttonStyle(RigButtonStyle(height: 22, fontSize: 11))
                     .disabled(!txArmed)
                     .help(L("Wołanie CQ (Tx6)"))
+                Button { ft8.toggleTune() } label: { Text(L("Tune")).bold() }
+                    .buttonStyle(RigButtonStyle(selected: ft8.tuning, height: 22, fontSize: 11))
+                    .disabled(!txArmed && !ft8.tuning)
+                    .help(L("Ton ciągły na częstotliwości nadawania z poziomem TX (jak Tune w WSJT-X) - strojenie tunera / anteny i ustawienie ALC. Kliknij ponownie, aby wyłączyć (sam po 2 minutach)."))
                 Spacer()
                 Picker("", selection: $ft8.txFirst) {
                     Text(L("1. cykl")).tag(true)
@@ -655,5 +660,53 @@ struct FT8SequenceOptionsForm: View {
                 .help(L("Dwuklik na stacji nie przenosi częstotliwości nadawania (praca split)"))
             Toggle(L("Wyłącz TX po 73"), isOn: $ft8.disableAfter73)
         }
+    }
+}
+
+/// ALC radia obok suwaka „Poziom TX” - przy pracy zdalnej jedyny sposób, żeby zobaczyć wysterowanie.
+/// Odczyt z CAT (RM4) podczas nadawania. Obserwuje tylko mierniki - nie przerysowuje całego panelu FT8.
+struct ALCMeterView: View {
+    @ObservedObject var meters: CATMeters
+    let cat: CATClient
+    @State private var last: Double?                            // ostatnie nadawanie (przygaszone)
+
+    private var current: Double? {
+        cat.transmitting ? Double(meters.alc) / 255 : last
+    }
+
+    private func color(_ alc: Double?) -> Color {
+        guard let alc else { return .secondary }
+        if alc < 0.3 { return .green }
+        if alc < 0.6 { return .yellow }
+        return .red
+    }
+
+    var body: some View {
+        let alc = current
+        HStack(spacing: 4) {
+            Text(verbatim: "ALC").font(.caption.weight(.semibold)).fixedSize()
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 2).fill(Color.white.opacity(0.12))
+                if let alc {
+                    RoundedRectangle(cornerRadius: 2).fill(color(alc))
+                        .frame(width: max(2, 70 * CGFloat(min(max(alc, 0), 1))))
+                }
+                // granica, do której ALC może dochodzić przy emisjach cyfrowych (ok. 1/3 skali)
+                Rectangle().fill(Color.white.opacity(0.5)).frame(width: 1).offset(x: 70 * 0.3)
+            }
+            .frame(width: 70, height: 8)
+            Text(verbatim: alc.map { "\(Int(($0 * 100).rounded())) %" } ?? "–")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(color(alc))
+                .frame(width: 36, alignment: .trailing)
+        }
+        .opacity(cat.transmitting || alc == nil ? 1 : 0.55)
+        .onChange(of: meters.alc) { value in
+            if cat.transmitting, value > 0 { last = Double(value) / 255 }
+        }
+        .help(alc == nil
+              ? L("ALC radia - odczyt pojawi się przy nadawaniu.")
+              : L("ALC radia (% skali miernika ALC){1}. Przy FT8 najlepiej, gdy ALC prawie nie wychyla (zielone, poniżej kreski) - zmniejsz „Poziom TX”, jeśli jest żółte albo czerwone.",
+                  cat.transmitting ? "" : L(" - ostatnie nadawanie")))
     }
 }

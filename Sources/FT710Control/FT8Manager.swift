@@ -145,7 +145,12 @@ final class FT8Manager: ObservableObject {
     @Published var txFirst: Bool { didSet { save("txFirst", txFirst); touch() } }
     @Published var autoSequence: Bool { didSet { save("autoSequence", autoSequence) } }
     @Published var holdTxFreq: Bool { didSet { save("holdTxFreq", holdTxFreq) } }
-    @Published var txLevel: Double { didSet { save("txLevel", txLevel) } }
+    @Published var txLevel: Double {
+        didSet {
+            save("txLevel", txLevel)
+            if tuning { txPlayer?.volume = Float(txLevel) }      // Tune: suwak działa na żywo
+        }
+    }
     @Published var watchdogMinutes: Int { didSet { save("watchdog", watchdogMinutes) } }
     @Published var disableAfter73: Bool { didSet { save("disableAfter73", disableAfter73) } }
     /// Limit kolejnych wywołań stacji, która nie odpowiada (Tx1-Tx3 bez odpowiedzi); 0 = bez limitu.
@@ -179,6 +184,10 @@ final class FT8Manager: ObservableObject {
     /// Wołanie stacji od razu raportem (Tx2) zamiast lokatora (Tx1) - „Skip Tx1” w WSJT-X.
     @Published var skipTx1: Bool { didSet { save("skipTx1", skipTx1) } }
     @Published var transmitting = false
+    /// „Tune” (jak w WSJT-X): ciągły ton na częstotliwości nadawania - strojenie anteny / tunera, ustawienie ALC.
+    @Published var tuning = false
+    var tuneEngine: AVAudioEngine?
+    var tuneTimer: Timer?
     @Published var txProgress = 0.0
     /// Komunikat pod panelem nadawania; domyślnie ostrzeżenie (pomarańczowy), informacja po zapisie QSO.
     @Published var txStatus: String? { didSet { txStatusIsInfo = false } }
@@ -368,7 +377,7 @@ final class FT8Manager: ObservableObject {
             let info = FTMessageInfo.parse(d.text)
             let toMe = !myBase.isEmpty && ((info.to.map { QRZClient.baseCall($0) == myBase } ?? false)
                 || (info.rr73To.map { QRZClient.baseCall($0) == myBase } ?? false))
-            let c = classify(info, toMe: toMe, band: band, table: table)
+            let c = classify(info, toMe: toMe, band: band, mode: d.mode, table: table)
             var item = FTDecode(slot: slot, mode: d.mode, snr: d.snr, dt: d.dt, freq: Int(d.freq.rounded()),
                                 text: d.text, info: info, country: c.country, highlights: c.highlights, toMe: toMe)
             item.workedOnBand = c.workedOnBand
@@ -414,9 +423,9 @@ final class FT8Manager: ObservableObject {
     }
 
     /// Kategorie wyróżniania, kraj i „już w dzienniku na tym paśmie” dla komunikatu.
-    /// Stacja zrobiona na tym paśmie (w dowolnym trybie) nie dostaje zielonego „CQ w komunikacie” - zostaje
+    /// Stacja zrobiona na tym paśmie w tej samej emisji nie dostaje zielonego „CQ w komunikacie” - zostaje
     /// szara (jak w JTDX); kategorie „nowy …” działają nadal, gdyby któraś pasowała.
-    private func classify(_ info: FTMessageInfo, toMe: Bool, band: String, table: CTYTable?)
+    private func classify(_ info: FTMessageInfo, toMe: Bool, band: String, mode: FTMode, table: CTYTable?)
         -> (highlights: [FTHighlight], country: String, workedOnBand: Bool) {
         var highlights: [FTHighlight] = []
         var country = ""
@@ -425,7 +434,9 @@ final class FT8Manager: ObservableObject {
         if let call = info.from, FTMessageInfo.isCallsign(call) {
             let match = table?.lookup(call)
             country = match?.entity.name ?? ""
-            workedOnBand = !band.isEmpty && worked.callsBand.contains(QRZClient.baseCall(call) + "|" + band)
+            // szare tylko przy łączności na tym paśmie i w tej samej emisji (FT8 osobno od FT4)
+            workedOnBand = !band.isEmpty
+                && worked.callsBandMode.contains(QRZClient.baseCall(call) + "|" + band + "|" + mode.rawValue)
             if info.isCQ {                                     // „nowy …” tylko dla CQ - jak w WSJT-X
                 var categories = worked.evaluate(call: call, grid: info.grid, match: match, band: band)
                 // stacja zrobiona na tym paśmie - szara także z niepotwierdzonego kraju
@@ -451,7 +462,7 @@ final class FT8Manager: ObservableObject {
             let table = self.cty.table
             var list = self.activity
             for i in list.indices where !list[i].isSeparator && !list[i].isTX {
-                let c = self.classify(list[i].info, toMe: list[i].toMe, band: band, table: table)
+                let c = self.classify(list[i].info, toMe: list[i].toMe, band: band, mode: list[i].mode, table: table)
                 list[i].highlights = c.highlights
                 list[i].workedOnBand = c.workedOnBand
             }

@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Zamykanie programu: zmiany dziennika czekające na zapis w tle zapisujemy od razu.
     func applicationWillTerminate(_ notification: Notification) {
         LogbookStore.active?.flushSave()
+        WindowLayouts.shared.saveLast()                        // układ okien - do przywrócenia przy starcie
         CloudflareTunnel.shared.terminateForQuit()             // tunel nie może działać dalej bez programu
     }
 
@@ -77,6 +78,7 @@ struct FT710ControlApp: App {
             LayoutCommands()                           // Widok: zwiń / rozwiń dolny panel (⌥⌘B)
             ToolsCommands()                            // Okno: pomiar SWR anteny (⌥⌘S)
             ProfileCommands()                          // menu aplikacji: „Profil stacji…” (⇧⌘,)
+            WindowLayoutCommands()                     // menu Okno: karty i zapisane układy okien
         }
 
         Window(L("Dziennik łączności"), id: "logbook") {
@@ -84,7 +86,7 @@ struct FT710ControlApp: App {
                 .environmentObject(logbook)
                 .environmentObject(qrz)
                 .environmentObject(uploader)
-                .tabbableWindow(L("Dziennik łączności"))
+                .tabbableWindow(L("Dziennik łączności"), id: "logbook")
         }
 
         // Zakładka spod skopu w osobnym oknie (odpięta) - okno na zakładkę
@@ -95,12 +97,12 @@ struct FT710ControlApp: App {
 
         Window(L("Pomoc FT-710 Control"), id: "help") {
             HelpView()
-                .tabbableWindow(L("Pomoc FT-710 Control"))
+                .tabbableWindow(L("Pomoc FT-710 Control"), id: "help")
         }
 
         Window(L("Konfiguracja"), id: "config") {
             ConfigurationView()
-                .tabbableWindow(L("Konfiguracja"))
+                .tabbableWindow(L("Konfiguracja"), id: "config")
         }
         .defaultSize(width: 1110, height: 875)
         // szerokość stała (z zawartości), wysokość 600 pt i więcej - wcześniej zapamiętany wąski rozmiar
@@ -109,19 +111,19 @@ struct FT710ControlApp: App {
 
         Window(L("Kto mnie słyszy"), id: "heard") {
             HeardMeView()
-                .tabbableWindow(L("Kto mnie słyszy"))
+                .tabbableWindow(L("Kto mnie słyszy"), id: "heard")
         }
         .defaultSize(width: 1200, height: 720)
 
         Window(L("Pomiar SWR anteny"), id: "swr") {
             SWRSweepView()
-                .tabbableWindow(L("Pomiar SWR anteny"))
+                .tabbableWindow(L("Pomiar SWR anteny"), id: "swr")
         }
         .defaultSize(width: 1000, height: 600)
 
         Window(L("Dziennik CAT"), id: "catlog") {
             CATLogWindow()
-                .tabbableWindow(L("Dziennik CAT"))
+                .tabbableWindow(L("Dziennik CAT"), id: "catlog")
         }
         .defaultSize(width: 760, height: 520)
 

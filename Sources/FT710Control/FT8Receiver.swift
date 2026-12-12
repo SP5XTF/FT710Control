@@ -443,8 +443,14 @@ final class FT8Receiver: @unchecked Sendable {
         for i in 0..<width { db[i] = 10 * log10(power[i] + 1e-20) }
         // poziom szumu = mediana wiersza (sygnały zajmują mały ułamek pasma), wolno śledzona
         let median = db.sorted()[width / 2]
-        wfFloor = wfFloor.map { $0 + (median - $0) * 0.05 } ?? median
-        lock.lock(); let brightness = _brightness, contrast = max(_contrast, 5); lock.unlock()
+        lock.lock()
+        let brightness = _brightness, contrast = max(_contrast, 5)
+        let ownSlot = _suppressedSlot, ownPeriod = _mode.period
+        lock.unlock()
+        // własne nadawanie (radio oddaje sygnał TX / cisza zamiast szumu): poziom szumu zamrożony. Wcześniej śledził
+        // nagły spadek szumu w trakcie TX i własny sygnał rozlewał się na boki coraz szerzej („tornado”).
+        let transmitting = ownSlot > 0 && time >= ownSlot && time < ownSlot + ownPeriod
+        if !transmitting { wfFloor = wfFloor.map { $0 + (median - $0) * 0.05 } ?? median }
         let low = (wfFloor ?? median) - 3 - brightness
         var row = [UInt32](repeating: 0, count: width)
         for i in 0..<width {

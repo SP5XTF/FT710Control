@@ -157,6 +157,17 @@ struct CWView: View {
                 Text(L("{1} WPM", Int(cw.txWPM.rounded()))).font(.caption.monospacedDigit())
                 Slider(value: $cw.txWPM, in: 5...40, step: 1).frame(width: 120)
             }
+            HStack(spacing: 8) {
+                Toggle(L("Podsłuch w Macu"), isOn: $cw.sidetone)
+                    .help(L("Ton własnego kluczowania w głośnikach / słuchawkach Maca (wyjście odsłuchu) - radio przez USB w czasie nadawania nie podaje dźwięku. Działa przy linii DTR/RTS i przy kluczu radia (CAT)."))
+                Stepper(value: $cw.sidetonePitch, in: 300...1200, step: 50) {
+                    Text(verbatim: "\(Int(cw.sidetonePitch)) Hz").font(.caption.monospacedDigit())
+                }
+                .disabled(!cw.sidetone)
+                Slider(value: $cw.sidetoneVolume, in: 0.05...1).frame(width: 80)
+                    .disabled(!cw.sidetone)
+                    .help(L("Głośność tonu podsłuchu"))
+            }
             HStack(spacing: 4) {
                 ForEach(cw.macros.indices, id: \.self) { index in
                     Button(macroLabel(cw.macros[index])) { cw.send(cw.macros[index], armed: txArmed) }

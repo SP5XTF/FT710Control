@@ -77,10 +77,22 @@ final class DXClusterClient: ObservableObject {
         ("RBN – FT8 / FT4", "telnet.reversebeacon.net", 7001)
     ]
 
-    @Published var host: String { didSet { UserDefaults.standard.set(host, forKey: "clusterHost") } }
-    @Published var port: Int { didSet { UserDefaults.standard.set(port, forKey: "clusterPort") } }
-    @Published var login: String { didSet { UserDefaults.standard.set(login, forKey: "clusterLogin") } }
-    @Published var autoConnect: Bool { didSet { UserDefaults.standard.set(autoConnect, forKey: "clusterAutoConnect") } }
+    /// 0 - główny węzeł (komendy, konsola, spoty); 1…3 - dodatkowe węzły, z których bierzemy tylko spoty.
+    let slot: Int
+    /// Dodatkowe węzły (tylko w głównym kliencie) - ich spoty trafiają do wspólnej listy, bez dubli.
+    private(set) var extras: [DXClusterClient] = []
+    static let extraCount = 3
+    /// Dodatkowy węzeł: spot przekazywany do głównego klienta.
+    private var onSpot: ((DXSpot) -> Void)?
+
+    /// Klucz ustawień: główny węzeł jak dotąd („clusterHost”), dodatkowe z numerem („clusterHost2”…).
+    private static func key(_ base: String, _ slot: Int) -> String { slot == 0 ? base : "\(base)\(slot + 1)" }
+    private var passwordAccount: String { slot == 0 ? "password" : "password\(slot + 1)" }
+
+    @Published var host: String { didSet { UserDefaults.standard.set(host, forKey: Self.key("clusterHost", slot)) } }
+    @Published var port: Int { didSet { UserDefaults.standard.set(port, forKey: Self.key("clusterPort", slot)) } }
+    @Published var login: String { didSet { UserDefaults.standard.set(login, forKey: Self.key("clusterLogin", slot)) } }
+    @Published var autoConnect: Bool { didSet { UserDefaults.standard.set(autoConnect, forKey: Self.key("clusterAutoConnect", slot)) } }
     @Published private(set) var state: State = .disconnected
     @Published private(set) var status = L("Rozłączony")
     @Published private(set) var spots: [DXSpot] = []          // najnowsze pierwsze
@@ -101,15 +113,15 @@ final class DXClusterClient: ObservableObject {
     private var receivedBytes = 0
     static let keychainService = "FT710Control.cluster"
     /// Po zalogowaniu pobierz ostatnie spoty (sh/dx 30), żeby tabela nie była pusta.
-    @Published var fetchRecent: Bool { didSet { UserDefaults.standard.set(fetchRecent, forKey: "clusterFetchRecent") } }
+    @Published var fetchRecent: Bool { didSet { UserDefaults.standard.set(fetchRecent, forKey: Self.key("clusterFetchRecent", slot)) } }
     @Published private(set) var hasPassword: Bool
 
     func setPassword(_ value: String) {
         if value.isEmpty {
-            Keychain.delete(service: Self.keychainService, account: "password")
+            Keychain.delete(service: Self.keychainService, account: passwordAccount)
             hasPassword = false
         } else {
-            Keychain.set(value, service: Self.keychainService, account: "password")
+            Keychain.set(value, service: Self.keychainService, account: passwordAccount)
             hasPassword = true
         }
     }
@@ -119,16 +131,30 @@ final class DXClusterClient: ObservableObject {
         pattern: #"^DX de\s+([^:\s]+?):?\s+(\d+(?:\.\d+)?)\s+(\S+)\s+(.*?)\s*(\d{4})Z"#,
         options: [.caseInsensitive])
 
-    init() {
+    init(slot: Int = 0) {
+        self.slot = slot
         let defaults = UserDefaults.standard
-        host = defaults.string(forKey: "clusterHost") ?? "dxcluster.pl"
-        let savedPort = defaults.integer(forKey: "clusterPort")
+        host = defaults.string(forKey: Self.key("clusterHost", slot)) ?? (slot == 0 ? "dxcluster.pl" : "")
+        let savedPort = defaults.integer(forKey: Self.key("clusterPort", slot))
         port = (1...65535).contains(savedPort) ? savedPort : 7300
-        login = defaults.string(forKey: "clusterLogin") ?? ""
-        autoConnect = defaults.bool(forKey: "clusterAutoConnect")
-        fetchRecent = defaults.object(forKey: "clusterFetchRecent") as? Bool ?? true
-        hasPassword = Keychain.exists(service: Self.keychainService, account: "password")
+        login = defaults.string(forKey: Self.key("clusterLogin", slot)) ?? ""
+        autoConnect = defaults.bool(forKey: Self.key("clusterAutoConnect", slot))
+        fetchRecent = defaults.object(forKey: Self.key("clusterFetchRecent", slot)) as? Bool ?? (slot == 0)
+        hasPassword = Keychain.exists(service: Self.keychainService, account: slot == 0 ? "password" : "password\(slot + 1)")
+        guard slot == 0 else { return }
+        extras = (1...Self.extraCount).map { DXClusterClient(slot: $0) }
+        for extra in extras { extra.onSpot = { [weak self] spot in self?.add(spot) } }
     }
+
+    /// Połączenie wszystkich węzłów z włączonym „Łącz automatycznie” (start programu).
+    func autoConnectAll(fallbackCall: String) {
+        for client in [self] + extras where client.autoConnect && client.state == .disconnected && !client.host.isEmpty {
+            client.connect(fallbackCall: fallbackCall)
+        }
+    }
+
+    /// Ile węzłów jest połączonych (główny + dodatkowe).
+    var connectedCount: Int { ([self] + extras).filter { $0.state == .connected }.count }
 
     // MARK: - Połączenie
 
@@ -333,7 +359,7 @@ final class DXClusterClient: ObservableObject {
 
     private func sendPassword() {
         passwordSent = true
-        if let password = Keychain.get(service: Self.keychainService, account: "password"), !password.isEmpty {
+        if let password = Keychain.get(service: Self.keychainService, account: passwordAccount), !password.isEmpty {
             send(password, echo: false)
             appendConsole(L("> (hasło wysłane)"))
         } else {
@@ -400,6 +426,7 @@ final class DXClusterClient: ObservableObject {
 
     /// Ten sam znak na tej samej częstotliwości (±1 kHz) w ciągu 10 minut zastępuje poprzedni spot.
     private func add(_ spot: DXSpot) {
+        if let onSpot { onSpot(spot); return }                 // dodatkowy węzeł - do wspólnej listy
         spots.removeAll {
             $0.call == spot.call && abs($0.frequencyHz - spot.frequencyHz) <= 1_000
                 && spot.received.timeIntervalSince($0.received) < 600

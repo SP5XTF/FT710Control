@@ -3,13 +3,14 @@ import AppKit
 
 /// Paleta waterfalla: punkty (położenie 0…1, kolor RGB 0…1).
 enum WaterfallPalette: String, CaseIterable, Identifiable {
-    case classic, turbo, inferno, fire, ocean, phosphor, rainbow, gray
+    case classic, yaesu, turbo, inferno, fire, ocean, phosphor, rainbow, gray
 
     var id: String { rawValue }
 
     var name: String {
         switch self {
         case .classic: return L("Klasyczna")
+        case .yaesu: return "Yaesu"
         case .turbo: return L("Turbo (SDR)")
         case .inferno: return L("Inferno")
         case .fire: return L("Ogień")
@@ -25,6 +26,11 @@ enum WaterfallPalette: String, CaseIterable, Identifiable {
         case .classic:
             return [(0, 0, 0, 0), (0.25, 0, 0, 0.55), (0.45, 0, 0.6, 0.9), (0.65, 0.1, 0.85, 0.2),
                     (0.8, 1, 0.9, 0), (0.92, 1, 0.25, 0), (1, 1, 1, 1)]
+        case .yaesu:
+            // jak FT-710 / FTDX10: szum prawie czarny z granatem (spokojne tło), sygnały jasnoniebieskie → biel,
+            // najsilniejsze żółte i czerwone
+            return [(0, 0, 0, 0.03), (0.3, 0, 0.02, 0.16), (0.42, 0, 0.10, 0.42), (0.55, 0.02, 0.38, 0.85),
+                    (0.68, 0.30, 0.75, 1), (0.8, 0.85, 0.97, 1), (0.9, 1, 0.9, 0.25), (1, 1, 0.25, 0.1)]
         case .turbo:
             // „Turbo” (Google) - jak w nowoczesnych programach SDR: szum granatowo-niebieski, sygnały zielone → czerwone
             // dół przyciemniony: szum (ok. 25% skali przy automatycznym tle) granatowy, sygnały wyraźnie odcinają się od tła
@@ -142,6 +148,16 @@ final class DisplaySettings: ObservableObject {
     }
 
     var traceNSColor: NSColor { NSColor(traceColor).usingColorSpace(.sRGB) ?? .systemGreen }
+
+    /// Wygląd jak w skopie FT-710: paleta Yaesu, jasnoniebieska linia z wypełnieniem.
+    func applyYaesuStyle() {
+        palette = .yaesu
+        mode = .flat
+        traceColor = Color(red: 0.6, green: 0.88, blue: 1)
+        traceFill = true
+        fillWithPalette = false
+        peakHold = false
+    }
 
     func resetToDefaults() {
         palette = .classic

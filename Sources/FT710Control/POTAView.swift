@@ -18,12 +18,20 @@ struct POTAView: View {
         return f
     }()
 
+    /// Najmniejsza szerokość - węższe okno przewija się w poziomie (wcześniej treść była wyśrodkowana i ucięta z lewej).
+    private static let minWidth: CGFloat = 620
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            statsPanel
-            filters
-            table
-            legend
+        GeometryReader { geo in
+            ScrollView(geo.size.width < Self.minWidth ? .horizontal : [], showsIndicators: true) {
+                VStack(alignment: .leading, spacing: 8) {
+                    statsPanel
+                    filters
+                    table
+                    legend
+                }
+                .frame(width: max(geo.size.width, Self.minWidth), height: geo.size.height, alignment: .topLeading)
+            }
         }
         .onAppear { pota.start() }
         .onChange(of: selection) { id in
@@ -34,7 +42,8 @@ struct POTAView: View {
     // MARK: - Statystyki użytkownika
 
     private var statsPanel: some View {
-        HStack(alignment: .top, spacing: 16) {
+        // w wąskim oknie bloki przechodzą do kolejnego wiersza
+        FlowLayout(spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(L("STATYSTYKI POTA")).font(.caption.bold()).foregroundStyle(Theme.header)
                 HStack(spacing: 6) {
@@ -60,8 +69,7 @@ struct POTAView: View {
                 statBlock(L("Łowca"), [L("parki: {1}", s.huntedParks), L("QSO: {1}", s.hunterQSOs)])
                 statBlock(L("Dyplomy"), [L("dyplomy: {1}", s.awards), L("wyróżnienia: {1}", s.endorsements)])
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 4) {
+            VStack(alignment: .leading, spacing: 4) {
                 Button(L("Odśwież spoty")) { pota.refreshSpots() }.controlSize(.small)
                 if let last = pota.lastUpdate {
                     Text(L("aktualizacja {1} UTC · co 60 s", Self.timeFormatter.string(from: last)))
@@ -93,16 +101,50 @@ struct POTAView: View {
     }
 
     /// Filtry jak na pota.app: pasmo, emisja, program, wiek, sortowanie, QRT, ukryte, upolowane, wyróżnianie, ⏸.
+    /// Wybrane pasma (kilka naraz, jak w DX Cluster); puste - wszystkie. Zapis: "20m,17m,15m".
+    private var selectedBands: Set<String> {
+        Set(pota.bandFilter.split(separator: ",").map(String.init).filter { !$0.isEmpty })
+    }
+
+    /// Kafelki pasm: „Wszystkie”, potem pasma programu - kliknięcie włącza / wyłącza (kilka naraz).
+    /// Liczba przy paśmie - ile spotów jest na nim teraz.
+    private var bandTiles: some View {
+        let selected = selectedBands
+        let order = Bands.table.map(\.name)
+        let present = Set(bands)
+        return FlowLayout(spacing: 3) {
+            bandTile(L("Wszystkie ({1})", baseRows.count), on: selected.isEmpty) { pota.bandFilter = "" }
+            Rectangle().fill(Color.secondary.opacity(0.4)).frame(width: 1, height: 14).padding(.horizontal, 2)
+            ForEach(order.filter { present.contains($0) || selected.contains($0) || Self.commonBands.contains($0) }, id: \.self) { band in
+                let n = baseRows.filter { $0.band == band }.count
+                bandTile(n > 0 ? "\(band) \(n)" : band, on: selected.contains(band)) {
+                    var next = selected
+                    if next.contains(band) { next.remove(band) } else { next.insert(band) }
+                    pota.bandFilter = order.filter(next.contains).joined(separator: ",")
+                }
+                .opacity(n > 0 || selected.contains(band) ? 1 : 0.55)
+            }
+        }
+    }
+
+    private static let commonBands: Set<String> = ["160m", "80m", "60m", "40m", "30m", "20m", "17m", "15m", "12m", "10m", "6m"]
+
+    private func bandTile(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 11, weight: on ? .semibold : .regular).monospacedDigit())
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .foregroundStyle(on ? Color.white : Color.primary.opacity(0.8))
+                .background(on ? Color.accentColor : Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 5))
+        }
+        .buttonStyle(.plain)
+    }
+
     private var filters: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 12) {
-                Picker(L("Pasmo"), selection: $pota.bandFilter) {
-                    Text(L("Wszystkie ({1})", baseRows.count)).tag("")
-                    ForEach(bands, id: \.self) { band in
-                        Text("\(band) (\(baseRows.filter { $0.band == band }.count))").tag(band)
-                    }
-                }
-                .frame(width: 170)
+            bandTiles
+            FlowLayout(spacing: 12) {
                 Picker(L("Emisja"), selection: $pota.modeFilter) {
                     Text(L("Wszystkie ({1})", baseRows.count)).tag("")
                     Text("CW (\(count(mode: "CW")))").tag("CW")
@@ -131,10 +173,9 @@ struct POTAView: View {
                     Text(L("Tryb")).tag(4)
                 }
                 .frame(width: 190)
-                Spacer()
                 refreshControl
             }
-            HStack(spacing: 14) {
+            FlowLayout(spacing: 14) {
                 labeled(L("QRT / zakończone:"), $pota.showEnded,
                         help: L("Aktywacje, które zniknęły z listy albo zgłosiły QRT - widziane, gdy program był uruchomiony (do 1 h)"))
                 labeled(L("Ukryte:"), $pota.showHidden,
@@ -142,7 +183,7 @@ struct POTAView: View {
                 labeled(L("Upolowane:"), Binding(get: { !pota.onlyNewParks }, set: { pota.onlyNewParks = !$0 }),
                         help: L("Parki, które już masz w dzienniku (w emisji z „Wyróżnianie”)"))
                 HStack(spacing: 4) {
-                    Text(L("Wyróżnianie:")).font(.caption.bold())
+                    Text(L("Wyróżnianie:")).font(.caption.bold()).fixedSize()
                     Picker("", selection: $pota.highlightCategory) {
                         ForEach(DXCCCategory.allCases) { Text($0.name).tag($0.rawValue) }
                     }
@@ -150,7 +191,6 @@ struct POTAView: View {
                     .frame(width: 280)
                 }
                 .help(L("„Nowy park” liczony w tej emisji - np. CW: park zrobiony tylko fonią nadal jest nowy"))
-                Spacer()
                 Text(L("widoczne: {1} · aktywne: {2} · zakończone: {3}", rows.count, pota.spots.count, pota.ended.count))
                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
@@ -162,7 +202,7 @@ struct POTAView: View {
     /// „Pokaż / Ukryj” jak na pota.app.
     private func labeled(_ title: String, _ value: Binding<Bool>, help: String) -> some View {
         HStack(spacing: 4) {
-            Text(title).font(.caption.bold())
+            Text(title).font(.caption.bold()).fixedSize()
             Picker("", selection: value) {
                 Text(L("Pokaż")).tag(true)
                 Text(L("Ukryj")).tag(false)
@@ -221,7 +261,7 @@ struct POTAView: View {
 
     private var rows: [POTASpot] {
         baseRows.filter { spot in
-            (pota.bandFilter.isEmpty || spot.band == pota.bandFilter)
+            (selectedBands.isEmpty || selectedBands.contains(spot.band))
                 && (pota.modeFilter.isEmpty || spot.modeGroup == pota.modeFilter)
                 && (pota.programFilter.isEmpty || POTAManager.program(of: spot) == pota.programFilter)
                 && (!pota.onlyNewParks || pota.isNewPark(spot))

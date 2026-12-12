@@ -17,6 +17,8 @@ struct DisplayView: View {
                     Text(L("Zmiany widać od razu na skopie i są zapamiętywane."))
                         .font(.caption).foregroundStyle(.secondary)
                     Spacer()
+                    Button(L("Styl Yaesu")) { display.applyYaesuStyle() }
+                        .help(L("Paleta Yaesu, jasnoniebieska linia widma z wypełnieniem - jak w FT-710"))
                     Button(L("Przywróć domyślne")) { display.resetToDefaults() }
                 }
                 paletteBox.frame(maxWidth: .infinity, alignment: .leading)
@@ -33,6 +35,8 @@ struct DisplayView: View {
                 scopeSpotsBox
                 modeBox
                 VStack(alignment: .leading, spacing: 8) {
+                    Button(L("Styl Yaesu")) { display.applyYaesuStyle() }
+                        .help(L("Paleta Yaesu, jasnoniebieska linia widma z wypełnieniem - jak w FT-710"))
                     Button(L("Przywróć domyślne")) { display.resetToDefaults() }
                     Text(L("Zmiany widać od razu na skopie i są zapamiętywane."))
                         .font(.caption)
@@ -78,7 +82,7 @@ struct DisplayView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("Wysokość widma: {1}% skopu", Int((display.spectrumFraction * 100).rounded())))
                         .font(.caption)
-                    Slider(value: $display.spectrumFraction, in: 0.15...0.6)
+                    Slider(value: $display.spectrumFraction, in: 0.1...0.75)
                 }
                 ColorPicker(L("Kolor linii"), selection: $display.traceColor, supportsOpacity: false)
                 Toggle(L("Wypełnienie pod linią"), isOn: $display.traceFill)

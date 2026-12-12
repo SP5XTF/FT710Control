@@ -105,6 +105,8 @@ Polski / English wybierasz w pasku stanu. Zmiana działa od razu, bez rozłącza
 • **Wysokość dolnego panelu** (zakładki) zmieniasz, przeciągając uchwyt nad paskiem zakładek – wysokość jest zapamiętywana. **Dwuklik na uchwycie** albo **⌥⌘B** (menu Widok) zwija panel do samego paska zakładek; kliknięcie zakładki rozwija go z powrotem.
 • **Zakładki w osobnych oknach**: przycisk ⧉+ obok zakładek otwiera bieżącą zakładkę (DX CLUSTER, FT8/FT4, CW, POTA, PROPAGACJA, WIDMO AUDIO…) w osobnym oknie – można je postawić obok albo na drugim monitorze. Odpięta zakładka ma na pasku znak ↗, a jej kliknięcie wyciąga okno na wierzch. **Do okna głównego** w oknie zakładki przypina ją z powrotem. Wybór jest zapamiętywany; listę zakładek w oknach znajdziesz też w **Konfiguracja → Program**. DZIENNIK i AUDIO zostają zawsze w oknie głównym.
 • **Karty okien**: przycisk ⧉ w oknie zakładki albo na pasku okien Dziennika, Pomiaru SWR, Kto mnie słyszy, Dziennika CAT, Konfiguracji i Pomocy dołącza to okno jako **kartę** do innego (np. DX Cluster + POTA w jednym oknie) i odłącza je z powrotem. Okna same się nie łączą.
+• Okno można też **przeciągnąć za kartę** na pasek kart innego okna (pasek kart jest widoczny w oknach zakładek i narzędzi; wyłączenie: *Okno → Pasek kart w oknach paneli*). *Okno → Zgrupuj wszystkie okna w karty* (⌥⌘G) i *Rozdziel wszystkie karty*.
+• **Układy okien** (*Okno → Układy okien*): *Zapisz bieżący układ…* pamięta, które zakładki są w osobnych oknach, które okna są otwarte, ich położenie i wielkość (także na drugim monitorze), grupy kart oraz okno główne (położenie, wysokość dolnego panelu). Przełączanie z menu albo **⌥⌘1…⌥⌘9** – okna spoza układu się zamykają, brakujące otwierają. *Przy starcie przywracaj ostatni układ* – układ z zamknięcia programu wraca po uruchomieniu.
 • **Ramki lewej kolumny** (Pasmo, Tryb, RX DSP / Filtr, AGC, NR Mac) zwijasz kliknięciem tytułu – rzadko używane nie zabierają miejsca; stan jest zapamiętywany.
 • Gdy kolumna się nie mieści, widać pasek przewijania. Przy niskim oknie dolny panel sam oddaje miejsce górze (VFO, wskaźniki, skop).
 • **Wąskie okno** (od 1280 pt – mieści się na MacBooku Air bez zewnętrznego monitora): VFO-B pokazuje się jednym wierszem pod VFO-A (częstotliwość, tryb, TX przy SPLIT), a zakładki, które się nie mieszczą, są w menu **WIĘCEJ ▾** na końcu paska (wybrana pokazuje tam swoją nazwę).
@@ -136,6 +138,8 @@ Polski / English is selected in the status bar. The change is immediate and does
 • Change the **height of the bottom panel** (tabs) by dragging the handle above the tab bar – the height is remembered. **Double-click the handle** or **⌥⌘B** (View menu) collapses the panel to the tab bar alone; clicking a tab expands it again.
 • **Tabs in separate windows**: the ⧉+ button next to the tabs opens the current tab (DX CLUSTER, FT8/FT4, CW, POTA, PROPAGATION, AUDIO SPECTRUM…) in a separate window – place it alongside or on a second display. A detached tab shows ↗ in the tab bar, and clicking it brings its window to the front. **To main window** in the tab window docks it back. The choice is remembered; the list of detached tabs is also in **Configuration → Program**. LOG and AUDIO always stay in the main window.
 • **Window tabs**: the ⧉ button in a tab window or in the title bar of the Logbook, SWR sweep, Who hears me, CAT log, Configuration and Help windows adds that window as a **tab** to another one (e.g. DX Cluster + POTA in one window) and detaches it again. Windows never merge on their own.
+• A window can also be **dragged by its tab** onto another window's tab bar (the tab bar is shown in tab and tool windows; to turn it off: *Window → Tab bar in panel windows*). *Window → Group all windows as tabs* (⌥⌘G) and *Separate all tabs*.
+• **Window layouts** (*Window → Window layouts*): *Save current layout…* remembers which tabs are in separate windows, which windows are open, their position and size (also on a second display), tab groups and the main window (position, bottom panel height). Switch from the menu or with **⌥⌘1…⌥⌘9** – windows outside the layout close, missing ones open. *Restore the last layout at start-up* – the layout from quitting comes back after launch.
 • Collapse the **left column boxes** (Band, Mode, RX DSP / Filter, AGC, NR Mac) by clicking their title – rarely used ones take no space; the state is remembered.
 • When a column does not fit, a scroll bar is shown. In a low window the bottom panel gives room to the top by itself (VFO, meters, scope).
 • **Narrow window** (from 1280 pt – fits a MacBook Air without an external monitor): VFO-B is shown as one row under VFO-A (frequency, mode, TX with SPLIT), and tabs that do not fit are in the **MORE ▾** menu at the end of the bar (the selected one shows its name there).
@@ -308,6 +312,8 @@ Skop pokazuje te same dane co wyświetlacz radia, odczytywane przez wbudowany mo
 • **Przewijanie:** przeciągnij widmo myszą w lewo/prawo, przesuń dwoma palcami w bok na gładziku albo użyj Shift + kółko myszy. **Zwykłe kółko** nad skopem stroi radio krokiem STEP (jak gałka VFO). W trybie CENTER radio trzyma VFO w środku skopu, więc przewinięcie przestraja VFO, a obraz jedzie za nim; w trybie FIX zakres skopu stoi, a zmienia się tylko VFO.
 • **Zapisz ramki** zapisuje surowe ramki na Biurko (do diagnozy), **Log** – przebieg połączenia z FT4222.
 • **Odzyskiwanie połączenia:** gdy skop traci synchronizację z radiem (zakłócenia na USB, długa praca), program sam próbuje połączyć się ponownie – bez limitu prób, dopóki skop jest włączony: odstępy 1, 2, 5, 10, potem co 30 s, a co trzecia próba to sprzętowy reset układu FT4222 (odpowiednik restartu radia dla skopu). Stan widać w nagłówku skopu; szczegóły – przycisk **Log**. Restart radia nie powinien być już potrzebny.
+• **Linię między widmem a waterfallem** (widok 2D) można przeciągać – kursor ↕; dwuklik przywraca domyślne 30%. Zakres jak suwak w Konfiguracji → Ekran (10–75%).
+• Przełącznik **2D / 3D** jest na pasku skopu (obok prędkości waterfalla), a w widoku 3D obok niego suwak **perspektywy** (w lewo – linie równoległe, bez pochylenia). Wyczyszczenie waterfalla (np. zmiana spanu) czyści też widok 3D.
 """,
                   bodyEN: """
 The scope shows the same data as the radio's display, read through the built-in FTDI FT4222 bridge.
@@ -325,6 +331,8 @@ The scope shows the same data as the radio's display, read through the built-in 
 • **Scrolling:** drag the spectrum left/right with the mouse, swipe sideways with two fingers on a trackpad, or use Shift + mouse wheel. The **plain wheel** over the scope tunes the radio by the STEP (like the VFO knob). In CENTER mode the radio keeps the VFO in the middle of the scope, so scrolling retunes the VFO and the picture follows; in FIX mode the scope range stays put and only the VFO changes.
 • **Save frames** saves raw frames to the Desktop (for diagnosis), **Log** – the FT4222 connection log.
 • **Connection recovery:** when the scope loses sync with the radio (USB interference, long operation), the program reconnects by itself – with no attempt limit while the scope is on: intervals of 1, 2, 5, 10, then every 30 s, and every third attempt is a hardware reset of the FT4222 chip (the scope equivalent of restarting the radio). The state shows in the scope header; details – the **Log** button. Restarting the radio should no longer be needed.
+• **The line between the spectrum and the waterfall** (2D view) can be dragged – ↕ cursor; a double-click restores the default 30%. The range matches the slider in Configuration → Display (10–75%).
+• The **2D / 3D** switch is on the scope bar (next to the waterfall speed), and in 3D view a **perspective** slider sits next to it (left – parallel lines, no slant). Clearing the waterfall (e.g. a span change) also clears the 3D view.
 """),
 
         HelpTopic(id: "display", icon: "paintpalette", titlePL: "Ekran – kolory i tryb 3D", titleEN: "Display – colours and 3D mode",
@@ -346,6 +354,7 @@ The scope shows the same data as the radio's display, read through the built-in 
 **Na skopie** – znaki nad widmem skopu RF: przełączniki **Spoty DX Cluster** i **Aktywacje POTA (zielona kreska)**. Tło znaku jak kolory w FT8 i alertach (obserwowany, nowy kraj, kraj niepotwierdzony), zwykły – bursztyn; stacja już zrobiona na tym paśmie – bez fioletu. Szczegóły: temat „Skop RF i waterfall”.
 
 **Przywróć domyślne** – paleta klasyczna, tryb 2D, widmo 30% wysokości.
+• Przycisk **Styl Yaesu**: paleta **Yaesu** (prawie czarne tło szumu, sygnały jasnoniebieskie → biel → żółć) i jasnoniebieska linia widma z wypełnieniem – jak na ekranie FT-710. Paletę Yaesu można też wybrać ręcznie z listy palet.
 """,
                   bodyEN: """
 **Configuration (⌘,) → Scope and waterfall** changes how the RF scope looks. Changes appear on the scope immediately and are remembered.
@@ -365,6 +374,7 @@ The scope shows the same data as the radio's display, read through the built-in 
 **On the scope** – call signs above the RF scope spectrum: the **DX Cluster spots** and **POTA activations (green line)** switches. The label background as the FT8 colours and alerts (watched, new entity, unconfirmed entity), ordinary – amber; a station already worked on this band – no purple. Details: the “RF scope and waterfall” topic.
 
 **Restore defaults** – classic palette, 2D mode, spectrum 30% of the height.
+• The **Yaesu style** button: the **Yaesu** palette (almost black noise floor, signals light blue → white → yellow) and a light-blue filled spectrum line – as on the FT-710 screen. The Yaesu palette can also be picked by hand from the palette list.
 """),
 
         HelpTopic(id: "log", icon: "book", titlePL: "Dziennik, QRZ.com i mapa", titleEN: "Logbook, QRZ.com and map",
@@ -425,6 +435,7 @@ Dane: `~/Library/Application Support/FT710Control/logbook.json` (kopia przy każ
 • Np. łączności z drugiego radia na **2 m, 70 cm, 23 cm** (albo HF): znak z QRZ/HamQTH, **data i godzina UTC**, **pasmo** (160 m … 3 cm) z podpowiedzią typowej częstotliwości dla emisji (do zmiany; częstotliwość musi leżeć w paśmie), **emisja** (także MSK144 i Q65), RST, imię, QTH, **lokator** (z nim łączność liczy się do VUCC), uwagi.
 • **Propagacja** (ADIF PROP_MODE): przemiennik, satelita (z nazwą, np. QO-100 – wymagane przez LoTW), tropo, sporadyczne E, meteor scatter, EME, zorza, F2. **Moje radio** i **moc** (MY_RIG, TX_PWR) – zapamiętywane, więc dla drugiego radia wpisujesz je raz.
 • **Zapisz i następne** – zapisuje i czyści znak, a data, pasmo, emisja i radio zostają (wygodne przy dopisywaniu serii łączności). Zapis jak w dzienniku programu: kraj, strefy, odległość, wysyłka do serwisów.
+• **Eksport ADIF zaznaczonych łączności**: przycisk **Eksportuj…** obok Edytuj / Usuń, pozycja *Eksportuj do ADIF…* w menu pod prawym przyciskiem, a w menu **Plik i kopie** – cały dziennik, zaznaczone albo widoczne wg filtra. Nazwa pliku z datą i liczbą QSO (jedna łączność – znak stacji).
 """,
                   bodyEN: """
 **Logging a QSO** (LOG tab)
@@ -483,6 +494,7 @@ Data: `~/Library/Application Support/FT710Control/logbook.json` (backed up at ev
 • E.g. QSOs from a second radio on **2 m, 70 cm, 23 cm** (or HF): call with QRZ/HamQTH, **UTC date and time**, **band** (160 m … 3 cm) with a suggested typical frequency for the mode (editable; the frequency must lie in the band), **mode** (also MSK144 and Q65), RST, name, QTH, **locator** (with it the QSO counts for VUCC), comment.
 • **Propagation** (ADIF PROP_MODE): repeater, satellite (with its name, e.g. QO-100 – required by LoTW), tropo, sporadic E, meteor scatter, EME, aurora, F2. **My radio** and **power** (MY_RIG, TX_PWR) – remembered, so for the second radio you enter them once.
 • **Save and next** – saves and clears the call, while date, band, mode and radio stay (handy for logging a series of QSOs). Saved as in the program's log: entity, zones, distance, upload to services.
+• **ADIF export of selected QSOs**: the **Export…** button next to Edit / Delete, *Export to ADIF…* in the right-click menu, and in the **File and backups** menu – the whole log, the selected QSOs or those visible after filtering. The file name has the date and the number of QSOs (a single QSO – the station call).
 """),
 
         HelpTopic(id: "services", icon: "icloud.and.arrow.up", titlePL: "Usługi online (LoTW, QRZ, eQSL, WRL…)", titleEN: "Online services (LoTW, QRZ, eQSL, WRL…)",
@@ -553,6 +565,9 @@ Edits made after uploading are sent automatically only to **World Radio League**
 • Konsola węzła przyjmuje komendy, np. `sh/dx 20`, `set/filter`.
 
 Spoty z ostatnich 30 minut pojawiają się też na skopie RF.
+• **Strzałki ↑↓** na liście spotów od razu stroją radio (jak w POTA); kliknięcie myszą wpisuje znak do dziennika, dwuklik stroi.
+• **Dodatkowe węzły** (przycisk z ikoną węzłów i liczbą połączonych, także Konfiguracja → DX Cluster): do 3 dodatkowych węzłów naraz (np. RBN CW, RBN FT8, drugi DXSpider) – każdy z własnym adresem, znakiem, hasłem i łączeniem przy starcie. Spoty trafiają do jednej listy bez dubli (ten sam znak ±1 kHz w ciągu 10 minut); komendy i konsola – główny węzeł.
+• W wąskim oknie (np. zakładka w osobnym oknie) paski połączenia i filtrów przechodzą do kolejnego wiersza, a lista ma suwak poziomy zamiast ściskania przycisków.
 """,
                   bodyEN: """
 • **Nodes** menu – the Polish node **dxcluster.pl:7300** (default) and sample foreign nodes (CC Cluster, DXSpider, AR-Cluster, Reverse Beacon Network); any address and port can be entered.
@@ -571,6 +586,9 @@ Spoty z ostatnich 30 minut pojawiają się też na skopie RF.
 • The node console accepts commands, e.g. `sh/dx 20`, `set/filter`.
 
 Spots from the last 30 minutes also appear on the RF scope.
+• **Arrow keys ↑↓** in the spot list tune the radio at once (as in POTA); a mouse click puts the call into the log, a double-click tunes.
+• **Extra nodes** (the button with the nodes icon and the number connected, also Configuration → DX Cluster): up to 3 extra nodes at once (e.g. RBN CW, RBN FT8, another DXSpider) – each with its own address, call, password and connect-at-start. Spots go into one list without duplicates (same call ±1 kHz within 10 minutes); commands and the console use the main node.
+• In a narrow window (e.g. the tab in a separate window) the connection and filter bars wrap to the next line, and the list gets a horizontal scroller instead of squeezed buttons.
 """),
 
         HelpTopic(id: "sstv", icon: "photo.on.rectangle", titlePL: "SSTV – obrazy", titleEN: "SSTV – images",
@@ -643,7 +661,7 @@ Zakładka **CW**: dekoder telegrafii z dźwięku radia i nadawanie tekstu klucze
 • Dekoder pisze tylko wtedy, gdy na tonie jest **wąski sygnał CW** – przy fonii SSB czy samym szumie milczy (bez „śmieci”). Gdy CW się pojawi, dekoder odtwarza ostatnie 3 s, więc początek transmisji nie ginie.
 • Wyłączony dekoder w ogóle nie analizuje dźwięku; widmo w zakładce liczone jest tylko, gdy zakładka jest otwarta.
 • **APF dla dekodera (100 Hz)** – wąski filtr tylko na torze odczytu znaków (wyszukiwanie stacji dalej widzi całe pasmo). Pomaga przy bardzo słabych sygnałach (pomiar przy SNR 0 dB: błędy 22,5 → 18,4 %), przy silnych nic nie zmienia. Dla dekodera jest zawsze 100 Hz – węższy filtr zamieniałby szum w „ton” i dekoder pisałby śmieci. **APF (słuchawki)** w tej zakładce to ustawienie z zakładki AUDIO; pasmo filtra jest zaznaczone na widmie.
-• **AI – model językowy:** gdy znak jest niejednoznaczny (kropka czy kreska, przerwa w znaku czy między znakami), dekoder rozważa wiele wersji i wybiera tę, która najlepiej pasuje do typowego języka QSO (CQ, DE, 5NN, TU, 73…) oraz do Twojego znaku i znaków z dziennika. Bieżące słowo jest pokazane od razu (kolor bursztynowy), po jego zakończeniu – poprawione przez model.
+• **AI – model językowy:** gdy znak jest niejednoznaczny (kropka czy kreska, przerwa w znaku czy między znakami), dekoder rozważa wiele wersji i wybiera tę, która najlepiej pasuje do typowego języka QSO (CQ, DE, 5NN, TU, 73…) oraz do Twojego znaku i znaków z dziennika. Bieżące słowo jest pokazane od razu (kolor bursztynowy), po jego zakończeniu – poprawione przez model. Domyślnie wyłączony: w testach na żywo częściej psuł odczyt, niż pomagał – włącz, jeśli u Ciebie działa lepiej.
 • Pomiar na nagraniach testowych: czysty sygnał 18–35 WPM ≈ 0–1 % błędów, SNR 3 dB ≈ 3 %, nierówna ręka 2,8 % z modelem (7,8 % bez), bardzo słaby sygnał (SNR 0 dB) ≈ 24 %; fonia SSB – dekoder milczy.
 
 **Nadawanie** – dwie metody do wyboru (pole „Nadawanie przez”):
@@ -661,6 +679,7 @@ Szczegóły metody liniowej
 • Znak z wyszukiwaniem w QRZ/HamQTH (imię, QTH i lokator uzupełniają się same; dla stacji spoza swojego kraju tylko imię), kraj i informacja „nowa stacja” albo „było: N QSO”.
 • **RST** wysłany i odebrany – puste pola zapisują się jako 599.
 • **Zapisz QSO** (albo ⌘↩) – tryb CW, częstotliwość z radia, zapis jak w dzienniku programu (kraj, strefy, odległość, wysyłka do serwisów).
+• **Podsłuch w Macu** (sidetone): ton własnego kluczowania w głośnikach / słuchawkach Maca – przy linii DTR/RTS i przy kluczu radia (CAT); radio przez USB w czasie nadawania nie podaje dźwięku. Wysokość tonu i głośność obok przełącznika. Domyślnie wyłączony – FT-710 ma własny podsłuch w głośniku radia.
 """,
                   bodyEN: """
 **CW** tab: a telegraphy decoder for the radio's audio and sending text with a computer-driven key.
@@ -673,7 +692,7 @@ Szczegóły metody liniowej
 • The decoder prints only when there is a **narrow CW signal** on the tone – with SSB voice or plain noise it stays silent (no “garbage”). When CW appears, the decoder replays the last 3 s, so the start of a transmission is not lost.
 • A disabled decoder does not analyse audio at all; the spectrum in the tab is computed only while the tab is open.
 • **APF for the decoder (100 Hz)** – a narrow filter on the character-reading path only (station search still sees the whole band). It helps with very weak signals (measured at SNR 0 dB: errors 22.5 → 18.4 %) and changes nothing with strong ones. For the decoder it is always 100 Hz – a narrower filter would turn noise into a “tone” and the decoder would print garbage. **APF (headphones)** in this tab is the AUDIO tab setting; the filter band is marked on the spectrum.
-• **AI – language model:** when a character is ambiguous (dot or dash, a gap inside a character or between characters), the decoder weighs several versions and picks the one that best fits typical QSO language (CQ, DE, 5NN, TU, 73…) and your own and logbook call signs. The current word is shown at once (amber), and corrected by the model when it ends.
+• **AI – language model:** when a character is ambiguous (dot or dash, a gap inside a character or between characters), the decoder weighs several versions and picks the one that best fits typical QSO language (CQ, DE, 5NN, TU, 73…) and your own and logbook call signs. The current word is shown at once (amber), and corrected by the model when it ends. Off by default: in live tests it spoiled the copy more often than it helped – turn it on if it works better for you.
 • Measured on test recordings: clean signal 18–35 WPM ≈ 0–1 % errors, SNR 3 dB ≈ 3 %, uneven fist 2.8 % with the model (7.8 % without), very weak signal (SNR 0 dB) ≈ 24 %; SSB voice – the decoder stays silent.
 
 **Sending** – two methods (the “Send via” field):
@@ -691,6 +710,7 @@ Line method details
 • Call with a QRZ/HamQTH lookup (name, QTH and locator fill in themselves; for a station away from home only the name), entity and “new station” or “worked: N QSOs”.
 • **RST** sent and received – empty fields are saved as 599.
 • **Log QSO** (or ⌘↩) – CW mode, frequency from the radio, saved as in the program's log (entity, zones, distance, upload to services).
+• **Mac sidetone**: the tone of your own keying in the Mac speakers / headphones – with the DTR/RTS line and with the radio keyer (CAT); the radio gives no USB audio while transmitting. Pitch and volume next to the switch. Off by default – the FT-710 has its own sidetone in the radio speaker.
 """),
 
         HelpTopic(id: "propagation", icon: "globe.europe.africa", titlePL: "Propagacja", titleEN: "Propagation",
@@ -851,6 +871,7 @@ Jak to jest liczone:
 • **Auto-sekwencja:** po każdym cyklu program sam wybiera następny komunikat: lokator → raport (Tx2), raport → R+raport (Tx3), R+raport → RR73 (Tx4), RRR/RR73 → 73 (Tx5). Gdy na Twoje CQ odpowiada kilka stacji naraz, wybór ustawiasz w **Kilku wołających**: najsilniejszy (najwyższy SNR), najsłabszy, **najdalej** albo najbliżej. Odległość liczona od Twojego lokatora: z lokatora w komunikacie stacji, z lokatora, który podała wcześniej (CQ, Tx1) w tej sesji, a bez niego – z położenia kraju (cty.dat). Przy równej albo nieznanej odległości rozstrzyga wyższy SNR. W trakcie QSO pozostali wołający są pomijani (świecą na czerwono). Opcje sekwencji są pod przyciskiem **Opcje…** w panelu nadawania (pod nim podsumowanie aktualnych ustawień). **Limit wywołań** (3, 5, 9 albo bez limitu; domyślnie 5): tyle razy z rzędu program woła stację, która nie odpowiada (wywołanie i R-raport), potem wyłącza nadawanie z komunikatem „… nie odpowiada po N wywołaniach”; każda odpowiedź tej stacji liczy od nowa, CQ nie ma limitu (pilnuje go watchdog – 6 min). **Po QSO odpowiadaj następnemu wołającemu** (domyślnie włączone): po QSO zaczętym od Twojego CQ nadawanie się nie wyłącza – w następnym cyklu program odpowiada kolejnej wołającej stacji (wg „Kilku wołających”), a gdy nikt nie woła, wraca do CQ; „73” od stacji z właśnie zapisanego QSO nie przeszkadza. Po QSO z Twojego wołania (S&P) działa „Wyłącz TX po 73”.
 • **Dziennik:** po nadaniu RR73 albo 73 QSO jest zapisywane (raz na stację): FT8, albo MFSK/FT4; częstotliwość = dial + ton nadawania; raporty, lokator, kraj, strefy, odległość. Potem TX się wyłącza (**Wyłącz TX po 73**) – gdy stacja nie usłyszała RR73 i powtarza raport, kliknij **Włącz TX**, a RR73 pójdzie jeszcze raz (bez drugiego wpisu).
 • **Cykl:** 1. = :00 i :30, 2. = :15 i :45 (FT4: co 7,5 s). PTT włącza się na początku cyklu, dźwięk zaczyna się 0,5 s później – jak w WSJT-X (DT = 0). Włączenie TX do 2 s po początku cyklu nadaje jeszcze w nim (początek obcięty).
+• **Szare dekody**: stacja jest szara tylko wtedy, gdy masz z nią łączność na tym paśmie **i w tej samej emisji** – FT8 osobno od FT4 (podpowiedź „Już w dzienniku na tym paśmie w FT8”).
 • **Trzymaj częstotliwość TX** – dwuklik nie przenosi częstotliwości nadawania (split, Shift+kliknięcie w wodospad). Bez niego nadajesz na częstotliwości wołanej stacji.
 • **Bezpieczeństwo:** **Zatrzymaj** przerywa natychmiast; **Włącz TX** wyłączone pozwala dokończyć bieżący komunikat. Cofnięcie „Odblokuj TX”, rozłączenie radia, zmiana pasma albo trybu – natychmiastowe zatrzymanie. **Watchdog** wyłącza TX po 6 min bez Twojej reakcji (każde kliknięcie albo postęp QSO liczy się od nowa). Działa też limit czasu nadawania radia.
 
@@ -882,6 +903,11 @@ Jak to jest liczone:
 • Gdy Fox odpowie raportem, program sam wysyła **Tx3 „R+raport” na częstotliwości Foxa** (powtórzenia o 300 Hz wyżej) – wymaga „Odblokuj TX”. Po **RR73** od Foxa QSO trafia do dziennika, nadawanie się wyłącza (Hound nie wysyła 73), a TX wraca na częstotliwość wołania. Bez RR73 po 5 × R+raport nadawanie się zatrzymuje – QSO sprawdź w logu online DXpedycji.
 • Program dekoduje też **komunikaty łączone Foxa** („K1ABC RR73; SP5XTF <KH1/KH7Z> -12” – RR73 dla jednej stacji i raport dla drugiej); komunikat do Ciebie jest podświetlony. Tryb SuperFox (podpisany protokół) nie jest obsługiwany.
 • Zwykłych stacji nie wołaj w trybie Hound – po pracy z DXpedycją odznacz Hound.
+
+**Tune i ALC**
+• **Tune** (jak w WSJT-X): ciągły ton na częstotliwości nadawania z bieżącym **Poziomem TX** – do strojenia tunera / anteny i ustawienia wysterowania. Suwak poziomu działa na żywo. Wyłącza się ponownym kliknięciem, sam po 2 minutach, przy nadawaniu komunikatu, przy „Zatrzymaj” albo po cofnięciu „Odblokuj TX”.
+• Wskaźnik **ALC** obok suwaka Poziom TX: odczyt ALC radia przez CAT w czasie nadawania (zielony / żółty / czerwony). Przy FT8 najlepiej, gdy ALC prawie nie wychyla – poniżej kreski. Po nadawaniu zostaje przygaszona ostatnia wartość.
+• **Spóźniony start**: włączenie nadawania w „swoim” cyklu nadaje od razu, jak w WSJT-X – FT8 do 7 s po początku cyklu, FT4 do 2 s. Początek komunikatu jest obcięty (reszta na właściwym miejscu, DT = 0), a status pokazuje, o ile start był spóźniony.
 """,
                   bodyEN: """
 The **FT8/FT4** tab: receiving and transmitting FT8 (15 s cycle) and FT4 (7.5 s cycle) over USB audio – WSJT-X-style waterfall and station lists, automatic QSO sequence and logging.
@@ -934,6 +960,7 @@ How it is determined:
 • **Auto sequence:** after each period the program picks the next message: locator → report (Tx2), report → R+report (Tx3), R+report → RR73 (Tx4), RRR/RR73 → 73 (Tx5). When several stations answer your CQ at once, the choice is set in **Several callers**: strongest (highest SNR), weakest, **farthest** or nearest. Distance is measured from your locator: from the locator in the station's message, from the locator it sent earlier (CQ, Tx1) in this session, or otherwise from the country's position (cty.dat). With equal or unknown distance the higher SNR wins. During a QSO other callers are skipped (they show in red). The sequence options are under the **Options…** button in the transmit panel (a summary of the current settings below it). **Call limit** (3, 5, 9 or no limit; 5 by default): the program calls a station that does not answer this many times in a row (call and R-report), then stops transmitting with the message “… did not answer after N calls”; each answer from that station starts the count again, CQ has no limit (the watchdog takes care of it – 6 min). **After a QSO, answer the next caller** (on by default): after a QSO started from your CQ, transmitting does not stop – in the next period the program answers the next calling station (per “Several callers”), and if nobody calls it returns to CQ; a “73” from the station of the QSO just logged does not get in the way. After a QSO from your own call (S&P), “Disable TX after 73” applies.
 • **Logbook:** after RR73 or 73 is sent the QSO is logged (once per station): FT8, or MFSK/FT4; frequency = dial + transmit tone; reports, locator, country, zones, distance. Then TX turns off (**Disable TX after 73**) – if the station missed your RR73 and repeats the report, click **Start TX** and RR73 goes out again (without a second log entry).
 • **Period:** 1st = :00 and :30, 2nd = :15 and :45 (FT4: every 7.5 s). PTT is keyed at the start of the period and audio starts 0.5 s later – as in WSJT-X (DT = 0). Starting TX up to 2 s into a period still transmits in it (with the beginning cut).
+• **Grey decodes**: a station is grey only when you have a QSO with it on this band **and in the same mode** – FT8 separately from FT4 (tooltip “Already in the log on this band in FT8”).
 • **Hold Tx Freq** – double-click does not move the transmit frequency (split, Shift+click the waterfall). Without it you transmit on the called station's frequency.
 • **Safety:** **Halt** stops immediately; turning **Start TX** off lets the current message finish. Withdrawing “Enable TX”, disconnecting the radio, changing band or mode – immediate stop. The **watchdog** turns TX off after 6 min without your action (every click or QSO progress restarts it). The radio's transmit time limit also applies.
 
@@ -965,6 +992,11 @@ How it is determined:
 • When the Fox answers with a report, the program itself sends **Tx3 “R+report” on the Fox's frequency** (repeats 300 Hz higher) – “Enable TX” is required. After **RR73** from the Fox the QSO goes to the log, transmitting stops (a Hound does not send 73) and TX returns to the calling frequency. Without RR73 after 5 × R+report transmitting stops – check the QSO in the DXpedition's online log.
 • The program also decodes the Fox's **combined messages** (“K1ABC RR73; SP5XTF <KH1/KH7Z> -12” – RR73 for one station and a report for another); a message to you is highlighted. SuperFox mode (signed protocol) is not supported.
 • Do not call ordinary stations in Hound mode – untick Hound after working the DXpedition.
+
+**Tune and ALC**
+• **Tune** (as in WSJT-X): a continuous tone on the transmit frequency at the current **TX level** – for tuning an ATU / antenna and setting the drive. The level slider works live. It turns off when clicked again, after 2 minutes, when a message is sent, on “Halt” or when “Enable TX” is withdrawn.
+• The **ALC** meter next to the TX level slider: the radio's ALC read via CAT while transmitting (green / yellow / red). For FT8 it is best when ALC barely moves – below the mark. After transmitting the last value stays, dimmed.
+• **Late start**: enabling TX during your own cycle transmits at once, as in WSJT-X – FT8 up to 7 s after the cycle start, FT4 up to 2 s. The beginning of the message is cut (the rest stays in place, DT = 0) and the status shows how late the start was.
 """),
 
         HelpTopic(id: "psk", icon: "dot.radiowaves.left.and.right", titlePL: "PSK31 i PSK63", titleEN: "PSK31 and PSK63",
@@ -1014,6 +1046,7 @@ How it is determined:
 • **Noc i linia dnia i nocy:** ciemna strona mapy to noc, pomarańczowa linia – terminator (grayline), wzdłuż którego na niższych pasmach często otwierają się trasy DX; odświeżane co minutę.
 • **Okres** (15 min, 1 h, 6 h, 24 h) i **pasmo** – przełączanie natychmiast (pobierane jest ostatnie 24 h). Podsumowanie: liczba odbiorców, najdalszy, po nocnej stronie, liczba na pasmach; lista odbiorców od najdalszego (najechanie – lokator, emisja, czas).
 • PSKReporter prosi o odpytywanie najwyżej co 5 minut – program tego pilnuje (opcja **co 5 min** odświeża sama). Raporty pojawiają się, gdy odbiorcy wysyłają je do PSKReporter (np. WSJT-X), zwykle z kilkuminutowym opóźnieniem.
+• **RBN na żywo** w „Kto mnie słyszy”: obok PSKReporter spoty z Twoim znakiem ze skimmerów CW / RTTY Reverse Beacon Network (telnet.reversebeacon.net). Osobne przełączniki **PSKReporter** i **RBN** (z liczbą odbiorców) – mapa i lista pokazują wybrane źródła; na liście znacznik P / R. Położenie skimmera – środek kraju.
 """,
                   bodyEN: """
 **Antenna SWR sweep** (menu **Window → Antenna SWR measurement…**, ⌥⌘S)
@@ -1028,6 +1061,7 @@ How it is determined:
 • **Night and the day/night line:** the dark side of the map is night, the orange line – the terminator (grayline), along which DX paths often open on the lower bands; refreshed every minute.
 • **Period** (15 min, 1 h, 6 h, 24 h) and **band** – switching is immediate (the last 24 h is fetched). Summary: number of receivers, the farthest, on the night side, counts per band; the receiver list from the farthest (hover – locator, mode, time).
 • PSKReporter asks for queries at most every 5 minutes – the program keeps to this (the **every 5 min** option refreshes by itself). Reports appear when receivers send them to PSKReporter (e.g. WSJT-X), usually with a few minutes' delay.
+• **Live RBN** in “Who hears me”: alongside PSKReporter, spots of your call from the CW / RTTY skimmers of the Reverse Beacon Network (telnet.reversebeacon.net). Separate **PSKReporter** and **RBN** switches (with the number of receivers) – the map and the list show the selected sources; the list marks them P / R. A skimmer is placed at the centre of its country.
 """),
         HelpTopic(id: "pota", icon: "leaf", titlePL: "POTA – Parki w eterze", titleEN: "POTA – Parks on the Air",
                   bodyPL: """
@@ -1051,6 +1085,7 @@ Zakładka **POTA**: spoty aktywatorów z parków (Parks on the Air), statystyki 
 • Parki „upolowane” program odczytuje z dziennika (POTA_REF albo SIG_INFO przy SIG=POTA), także z łączności zaimportowanych z innych programów.
 
 API POTA jest nieoficjalne i może się zmienić bez zapowiedzi – jeśli spoty przestaną się pojawiać, komunikat błędu jest w prawym górnym rogu zakładki.
+• **Kafelki pasm** nad listą (jak w DX Cluster): kilka pasm naraz (np. 20, 17 i 15 m), przy paśmie liczba spotów; „Wszystkie” – bez filtra. W wąskim oknie statystyki i filtry przechodzą do kolejnego wiersza.
 """,
                   bodyEN: """
 The **POTA** tab: activator spots from parks (Parks on the Air), user statistics and one-click park hunting.
@@ -1073,6 +1108,7 @@ The **POTA** tab: activator spots from parks (Parks on the Air), user statistics
 • Hunted parks are read from the logbook (POTA_REF, or SIG_INFO with SIG=POTA), including QSOs imported from other programs.
 
 The POTA API is unofficial and may change without notice – if spots stop appearing, the error message is in the top right corner of the tab.
+• **Band tiles** above the list (as in DX Cluster): several bands at once (e.g. 20, 17 and 15 m), with the spot count next to each band; “All” – no filter. In a narrow window statistics and filters wrap to the next line.
 """),
 
         HelpTopic(id: "alerts", icon: "bell", titlePL: "Alerty", titleEN: "Alerts",
@@ -1138,6 +1174,13 @@ Zakładka **ZAWODY**: szybkie wpisywanie łączności, punktacja i mnożniki na 
 **Cabrillo:** **Nagłówek Cabrillo…** – kategorie (moc FT-710: LOW), klub, adres, soapbox; **Eksport Cabrillo…** zapisuje plik .log do wysłania organizatorowi.
 
 Reguły zostały sprawdzone z regulaminami (CQ WPX 2025, SP DX Contest 2023–2024, IARU HF, ARRL DX, CQ WW), ale organizatorzy czasem je zmieniają – przed zawodami zajrzyj do regulaminu. Wynik w programie to wynik zgłaszany; organizator po sprawdzeniu logów może go skorygować.
+
+**Cotygodniowe mini-zawody CW**
+• **CWops Test (CWT)**, **K1USN Slow Speed Test (SST)**, **ICWC Medium Speed Test (MST)** i **Tuesday's Telegraphy Contest (TTC, SPCWC)** w *Nowe zawody…*.
+• CWT / SST / MST: pole **Imię** i wymiana bez RST; moja wymiana z imieniem (domyślnie z profilu stacji, zapamiętana na kolejne tygodnie); MST – imię + numer kolejny. Cabrillo bez RST (CWOPS-CWT, K1USN-SST, ICWC-MST).
+• **Historia znaków**: imię i wymiana z poprzednich tygodni wpisują się same po wpisaniu znaku.
+• Punktacja: 1 pkt za QSO (raz na pasmo); mnożnik CWT / MST / TTC – różne znaki, SST – stany, prowincje i kraje.
+• TTC: dubel liczony na pasmo w każdym 15-minutowym etapie (do 8 QSO z jedną stacją), pasma 80 i 40 m, numer ciągły przez rundę, w nagłówku bieżący etap i czas do jego końca; Cabrillo `TTC-SPCWC`.
 """,
                   bodyEN: """
 The **CONTEST** tab: fast QSO entry, live scoring and multipliers, Cabrillo export.
@@ -1161,6 +1204,13 @@ The **CONTEST** tab: fast QSO entry, live scoring and multipliers, Cabrillo expo
 **Cabrillo:** **Cabrillo header…** – categories (FT-710 power: LOW), club, address, soapbox; **Export Cabrillo…** saves the .log file to send to the organiser.
 
 The rules were checked against the official rules (CQ WPX 2025, SP DX Contest 2023–2024, IARU HF, ARRL DX, CQ WW), but organisers sometimes change them – check the rules before a contest. The score shown is the claimed score; the organiser may adjust it after log checking.
+
+**Weekly CW mini-contests**
+• **CWops Test (CWT)**, **K1USN Slow Speed Test (SST)**, **ICWC Medium Speed Test (MST)** and **Tuesday's Telegraphy Contest (TTC, SPCWC)** in *New contest…*.
+• CWT / SST / MST: a **Name** field and an exchange without RST; my exchange with the name (by default from the station profile, remembered for the following weeks); MST – name + serial number. Cabrillo without RST (CWOPS-CWT, K1USN-SST, ICWC-MST).
+• **Call history**: name and exchange from previous weeks fill in by themselves after typing the call.
+• Scoring: 1 point per QSO (once per band); multiplier CWT / MST / TTC – distinct calls, SST – states, provinces and countries.
+• TTC: dupes counted per band in each 15-minute stage (up to 8 QSOs with one station), 80 and 40 m, serial continuous through the round, the current stage and time to its end in the header; Cabrillo `TTC-SPCWC`.
 """),
 
         HelpTopic(id: "catshare", icon: "point.3.connected.trianglepath.dotted", titlePL: "CAT Share (WSJT-X, JTDX)", titleEN: "CAT Share (WSJT-X, JTDX)",

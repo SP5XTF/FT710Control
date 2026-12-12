@@ -28,6 +28,8 @@ final class ContestManager: ObservableObject {
     @Published var call = "" { didSet { callChanged(oldValue) } }
     @Published var rstRcvd = "599"
     @Published var exchange = "" { didSet { if exchange != oldValue { evaluate() } } }
+    /// Imię odebrane (CWT, SST, MST).
+    @Published var rcvdName = ""
     @Published private(set) var evaluation = ContestEvaluation()
     @Published private(set) var score = ContestScore()
     @Published private(set) var recent: [QSO] = []
@@ -43,6 +45,7 @@ final class ContestManager: ObservableObject {
     private var infos: [ContestQSOInfo] = []
     private var sessionQSOs: [QSO] = []
     private var exchangeIsSuggestion = true
+    private var nameIsSuggestion = true
     private var dupeConfirmed = false
     private var observers: [AnyCancellable] = []
 
@@ -67,13 +70,38 @@ final class ContestManager: ObservableObject {
         self.qrz = qrz
         observers.append(cty.$table.sink { [weak self] _ in DispatchQueue.main.async { self?.refresh() } })
         observers.append(cat.$modeCode.sink { [weak self] _ in DispatchQueue.main.async { self?.applyDefaultRST() } })
-        if session.myExchange.isEmpty { session.myExchange = ContestEngine.defaultMyExchange(kind: session.kind, me: me) }
+        if session.myExchange.isEmpty { session.myExchange = defaultMyExchange(session.kind) }
         refresh()
+    }
+
+    /// Moja wymiana: strefa z bazy krajów, a w mini-zawodach imię (z profilu stacji) + prefiks kraju.
+    private func defaultMyExchange(_ kind: ContestKind) -> String {
+        guard kind.hasName else { return ContestEngine.defaultMyExchange(kind: kind, me: me) }
+        let name = (logbook?.myName ?? "").split(separator: " ").first.map { String($0).uppercased() } ?? ""
+        if kind == .mst { return name }
+        return [name, me?.entity.prefix ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    // MARK: - Historia znaków (mini-zawody: imię i wymiana z poprzednich tygodni)
+
+    private func historyKey(_ kind: ContestKind) -> String { "contest.history." + kind.rawValue }
+
+    private func history(_ kind: ContestKind) -> [String: String] {
+        UserDefaults.standard.dictionary(forKey: historyKey(kind)) as? [String: String] ?? [:]
+    }
+
+    private func remember(call: String, name: String, exchange: String, kind: ContestKind) {
+        var h = history(kind)
+        h[QRZClient.baseCall(call)] = name + "|" + exchange
+        UserDefaults.standard.set(h, forKey: historyKey(kind))
     }
 
     private func saveSession() {
         guard let data = try? JSONEncoder().encode(session) else { return }
         UserDefaults.standard.set(data, forKey: "contest.session")
+        if session.kind.hasName, !session.myExchange.isEmpty {
+            UserDefaults.standard.set(session.myExchange, forKey: "contest.myExchange." + session.kind.rawValue)
+        }
         try? data.write(to: Self.sessionURL(session.id), options: .atomic)   // ustawienia zawodów obok ich logu
     }
 
@@ -239,7 +267,7 @@ final class ContestManager: ObservableObject {
     /// Stacja zrobiona już w tych zawodach - ta sama reguła co ostrzeżenie o dublu (CQ WW: znak + pasmo;
     /// zawody liczone na emisje: także emisja).
     func isWorked(call: String, band: String, mode: String) -> Bool {
-        workedKeys.contains(ContestEngine.dupeKey(kind: session.kind, call: call, band: band, mode: Self.group(mode)))
+        workedKeys.contains(ContestEngine.dupeKey(kind: session.kind, call: call, band: band, mode: Self.group(mode), time: Date()))
     }
 
     /// Ostatnio zapisana łączność zawodów (do przycisku „Spot”).
@@ -272,7 +300,7 @@ final class ContestManager: ObservableObject {
     /// Czy odbierana wymiana to numer kolejny.
     var receivesSerial: Bool {
         switch session.kind {
-        case .cqwpx, .generic: return true
+        case .cqwpx, .generic, .mst, .ttc: return true
         case .spdx: return role == .spStation
         default: return false
         }
@@ -292,7 +320,12 @@ final class ContestManager: ObservableObject {
 
     /// Tekst wymiany, którą nadaję (do wyświetlenia).
     var sentExchange: String {
-        sendsSerial ? "\(rstSent) \(String(format: "%03d", nextSerial))" : "\(rstSent) \(session.myExchange)"
+        switch session.kind {
+        case .cwt, .sst: return session.myExchange.uppercased()
+        case .mst: return "\(session.myExchange.uppercased()) \(nextSerial)"
+        default:
+            return sendsSerial ? "\(rstSent) \(String(format: "%03d", nextSerial))" : "\(rstSent) \(session.myExchange)"
+        }
     }
 
     var currentBand: String { LogFrequency.band(for: cat?.activeFreq ?? 0) ?? "" }
@@ -304,13 +337,28 @@ final class ContestManager: ObservableObject {
         if cleaned != call { call = cleaned; return }
         dupeConfirmed = false
         if cleaned.count >= 3, let qrz { lookup.request(cleaned, using: qrz, debounce: true) } else { lookup.clear() }
+        // mini-zawody: imię i wymiana z poprzednich tygodni (historia), potem imię z dziennika
+        let past = cleaned.count >= 3 ? history(session.kind)[QRZClient.baseCall(cleaned)]?.components(separatedBy: "|") : nil
+        if session.kind.hasName, nameIsSuggestion || rcvdName.isEmpty {
+            var name = past?.first ?? ""
+            if name.isEmpty, cleaned.count >= 3,
+               let earlier = logbook?.qsos.last(where: { QRZClient.baseCall($0.call) == QRZClient.baseCall(cleaned) && !$0.name.isEmpty }) {
+                name = earlier.name.split(separator: " ").first.map { String($0).uppercased() } ?? ""
+            }
+            rcvdName = name
+            nameIsSuggestion = true
+        }
         if exchangeIsSuggestion || exchange.isEmpty {
-            let suggestion = ContestEngine.suggestedExchange(kind: session.kind, other: cty.table?.lookup(call))
+            var suggestion = ContestEngine.suggestedExchange(kind: session.kind, other: cty.table?.lookup(call))
+            if !receivesSerial, let past, past.count > 1, !past[1].isEmpty { suggestion = past[1] }
             exchange = suggestion
             exchangeIsSuggestion = true
         }
         evaluate()
     }
+
+    /// Ręczna zmiana imienia - historia przestaje je nadpisywać.
+    func nameEdited() { nameIsSuggestion = false }
 
     /// Ręczna zmiana wymiany - podpowiedź z bazy krajów przestaje ją nadpisywać.
     func exchangeEdited() { exchangeIsSuggestion = false }
@@ -328,7 +376,9 @@ final class ContestManager: ObservableObject {
     func clearEntry() {
         call = ""
         exchange = ""
+        rcvdName = ""
         exchangeIsSuggestion = true
+        nameIsSuggestion = true
         rstRcvd = rstSent
         dupeConfirmed = false
         evaluation = ContestEvaluation()
@@ -347,6 +397,8 @@ final class ContestManager: ObservableObject {
             message = L("Brak częstotliwości z radia - połącz CAT"); return
         }
         let exch = exchange.uppercased().trimmingCharacters(in: .whitespaces)
+        let name = rcvdName.uppercased().trimmingCharacters(in: .whitespaces)
+        if session.kind.hasName, name.isEmpty { message = L("Wpisz imię"); return }
         guard !exch.isEmpty else { message = L("Wpisz wymianę: {1}", receivedLabel); return }
         if receivesSerial, Int(exch) == nil { message = L("Numer musi składać się z cyfr"); return }
         if evaluation.dupe, !dupeConfirmed {
@@ -364,6 +416,13 @@ final class ContestManager: ObservableObject {
         qso.extra[Self.sessionField] = session.id.uuidString
         if sendsSerial { qso.extra["STX"] = String(nextSerial) } else { qso.extra["STX_STRING"] = session.myExchange.uppercased() }
         if receivesSerial { qso.extra["SRX"] = String(Int(exch) ?? 0) } else { qso.extra["SRX_STRING"] = exch }
+        if session.kind.hasName {
+            // wymiana z imieniem: całość w *_STRING (Cabrillo: imię + numer / stan), numer także w STX/SRX
+            qso.extra["STX_STRING"] = sentExchange
+            qso.extra["SRX_STRING"] = receivesSerial ? "\(name) \(Int(exch) ?? 0)" : "\(name) \(exch)"
+            qso.name = name.capitalized
+            remember(call: callsign, name: name, exchange: receivesSerial ? "" : exch, kind: session.kind)
+        }
         if let match {
             qso.extra["COUNTRY"] = match.entity.name
             qso.extra["CQZ"] = String(match.cqZone)
@@ -372,7 +431,7 @@ final class ContestManager: ObservableObject {
         }
         // dane z QRZ: imię zawsze; QTH i lokator - tylko gdy stacja nadaje ze swojego kraju (nie P4/WE9V)
         if let record = lookup.record, record.call == QRZClient.baseCall(callsign) {
-            qso.name = record.firstName.isEmpty ? record.displayName : record.firstName
+            if !session.kind.hasName { qso.name = record.firstName.isEmpty ? record.displayName : record.firstName }
             if !OperatingLocation.isAwayFromHome(callsign) {
                 qso.qth = record.city
                 qso.grid = record.grid.isEmpty ? (record.coordinate.map { Geo.grid(for: $0) } ?? "") : record.grid.uppercased()
@@ -391,10 +450,12 @@ final class ContestManager: ObservableObject {
 
     func refresh() {
         sessionQSOs = qsos
-        workedKeys = Set(qsos.map { ContestEngine.dupeKey(kind: session.kind, call: $0.call, band: $0.band, mode: Self.group($0.mode)) })
+        workedKeys = Set(qsos.map { ContestEngine.dupeKey(kind: session.kind, call: $0.call, band: $0.band, mode: Self.group($0.mode), time: $0.start) })
+        let hasName = session.kind.hasName
         infos = sessionQSOs.map { q in
-            ContestQSOInfo(call: q.call, band: q.band, mode: Self.group(q.mode),
-                           exchange: q.extra["SRX_STRING"] ?? q.extra["SRX"] ?? "")
+            var exch = q.extra["SRX_STRING"] ?? q.extra["SRX"] ?? ""
+            if hasName, let space = exch.firstIndex(of: " ") { exch = String(exch[exch.index(after: space)...]) }   // bez imienia
+            return ContestQSOInfo(call: q.call, band: q.band, mode: Self.group(q.mode), exchange: exch, time: q.start)
         }
         recent = Array(sessionQSOs.reversed())
         if let table = cty.table {
@@ -427,7 +488,9 @@ final class ContestManager: ObservableObject {
         fresh.club = session.club
         fresh.email = session.email
         fresh.address = session.address
-        fresh.myExchange = ContestEngine.defaultMyExchange(kind: kind, me: me)
+        // moja wymiana z imieniem przechodzi na kolejne zawody tego samego rodzaju (np. numer CWops)
+        let saved = UserDefaults.standard.string(forKey: "contest.myExchange." + kind.rawValue) ?? ""
+        fresh.myExchange = kind.hasName && !saved.isEmpty ? saved : defaultMyExchange(kind)
         session = fresh
         clearEntry()
         message = L("Nowe zawody: {1} ({2})", kind.name, mode.rawValue)

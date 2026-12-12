@@ -5,7 +5,16 @@ import Foundation
 /// prototypem (52 testy). Przed zawodami warto sprawdzić aktualny regulamin (link w opisie zawodów).
 enum ContestKind: String, CaseIterable, Identifiable, Codable {
     case cqww, cqwpx, iaru, spdx, arrldx, generic
+    /// Cotygodniowe mini-zawody CW (godzina, wymiana z imieniem albo RST + numer).
+    case cwt, sst, mst, ttc
     var id: String { rawValue }
+
+    var isWeekly: Bool { [.cwt, .sst, .mst, .ttc].contains(self) }
+    /// Wymiana z imieniem (CWT, SST, MST) - bez RST.
+    var hasName: Bool { [.cwt, .sst, .mst].contains(self) }
+    var hasRST: Bool { !hasName }
+    /// Emisje do wyboru przy nowych zawodach (mini-zawody: tylko CW).
+    var modes: [ContestMode] { isWeekly ? [.cw] : ContestMode.allCases }
 
     var name: String {
         switch self {
@@ -15,6 +24,10 @@ enum ContestKind: String, CaseIterable, Identifiable, Codable {
         case .spdx: return "SP DX Contest"
         case .arrldx: return "ARRL International DX"
         case .generic: return L("Zawody ogólne (RST + numer)")
+        case .cwt: return "CWops Test (CWT)"
+        case .sst: return "K1USN Slow Speed Test (SST)"
+        case .mst: return "ICWC Medium Speed Test (MST)"
+        case .ttc: return "Tuesday's Telegraphy Contest (TTC)"
         }
     }
 
@@ -26,6 +39,10 @@ enum ContestKind: String, CaseIterable, Identifiable, Codable {
         case .spdx: return URL(string: "https://spdxcontest.pzk.org.pl")
         case .arrldx: return URL(string: "https://www.arrl.org/arrl-dx")
         case .generic: return nil
+        case .cwt: return URL(string: "https://cwops.org/cwops-tests/")
+        case .sst: return URL(string: "https://www.k1usn.com/sst.html")
+        case .mst: return URL(string: "https://internationalcwcouncil.org/mst-contest")
+        case .ttc: return URL(string: "https://spcwc.pl/ttc/rules/pl")
         }
     }
 
@@ -44,10 +61,18 @@ enum ContestKind: String, CaseIterable, Identifiable, Codable {
             return L("CW: 3. weekend lutego, SSB: 1. weekend marca. Stacje DX pracują tylko z W/VE. Wymiana: W/VE - RST + stan/prowincja; DX - RST + moc. Punkty: 3 za łączność. Mnożniki: DX - stany i prowincje na każdym paśmie; W/VE - kraje DXCC na każdym paśmie.")
         case .generic:
             return L("Dowolne zawody z wymianą RST + numer. Punkty: 1 za łączność. Mnożniki: kraje DXCC na każdym paśmie.")
+        case .cwt:
+            return L("Co tydzień po 60 min: środa 13:00 i 19:00 UTC, czwartek 03:00 i 07:00 UTC, CW. Wymiana: imię + numer CWops (nie-członkowie: imię + stan / prowincja / prefiks kraju, np. SP). Punkty: 1 za łączność, stacja raz na pasmo. Mnożnik: różne znaki w sesji. Wynik zgłasza się na 3830scores.com (bez logu).")
+        case .sst:
+            return L("Co tydzień po 60 min: piątek 20:00 UTC i poniedziałek 00:00 UTC, CW do 20 WPM. Wymiana: imię + stan / prowincja / kraj (np. SP). Punkty: 1 za łączność, stacja raz na pasmo. Mnożniki: stany, prowincje i kraje, raz w sesji. Wynik na 3830scores.com.")
+        case .mst:
+            return L("Co tydzień po 60 min: poniedziałek 13:00 i 19:00 UTC, wtorek 03:00 UTC, CW do ok. 25 WPM. Wymiana: imię + numer kolejny od 1. Punkty: 1 za łączność, stacja raz na pasmo. Mnożnik: różne znaki w sesji. Wynik na 3830scores.com.")
+        case .ttc:
+            return L("Każdy wtorek 19:30-20:29 UTC, 4 etapy po 15 min. 80 m (3520-3555 kHz) i 40 m (7010-7040 kHz), CW. Wymiana: RST + numer od 001, ciągły przez całą rundę. Ta sama stacja raz na pasmo w każdym etapie (do 8 QSO). Punkty: 1 za łączność. Mnożnik: różne znaki. Log Cabrillo do środy 16:00 UTC na spcwc.pl/upload.")
         }
     }
 
-    var bands: [String] { ["160m", "80m", "40m", "20m", "15m", "10m"] }
+    var bands: [String] { self == .ttc ? ["80m", "40m"] : ["160m", "80m", "40m", "20m", "15m", "10m"] }
 
     /// Nazwa zawodów w nagłówku Cabrillo i polu ADIF CONTEST_ID.
     func cabrilloName(mode: ContestMode) -> String {
@@ -58,6 +83,10 @@ enum ContestKind: String, CaseIterable, Identifiable, Codable {
         case .spdx: return "SPDX"
         case .arrldx: return mode == .cw ? "ARRL-DX-CW" : "ARRL-DX-SSB"
         case .generic: return "DX"
+        case .cwt: return "CWOPS-CWT"
+        case .sst: return "K1USN-SST"
+        case .mst: return "ICWC-MST"
+        case .ttc: return "TTC-SPCWC"
         }
     }
 
@@ -107,7 +136,8 @@ struct ContestQSOInfo {
     let call: String
     let band: String
     let mode: String            // CW / SSB / RTTY (grupa emisji)
-    let exchange: String        // wymiana odebrana (bez RST)
+    let exchange: String        // wymiana odebrana (bez RST; przy wymianie z imieniem - bez imienia)
+    var time = Date()           // TTC: etap (15 min)
 }
 
 /// Ocena łączności przed zapisem: dubel, punkty, nowe mnożniki.
@@ -145,7 +175,7 @@ enum ContestEngine {
     /// Czy moja wymiana to numer kolejny (zamiast stałego tekstu).
     static func sendsSerial(kind: ContestKind, role: ContestRole) -> Bool {
         switch kind {
-        case .cqwpx, .generic: return true
+        case .cqwpx, .generic, .mst, .ttc: return true
         case .spdx: return role == .spForeign
         default: return false
         }
@@ -155,7 +185,9 @@ enum ContestEngine {
     static func receivedLabel(kind: ContestKind, role: ContestRole) -> String {
         switch kind {
         case .cqww: return L("Strefa CQ")
-        case .cqwpx, .generic: return L("Numer")
+        case .cqwpx, .generic, .mst, .ttc: return L("Numer")
+        case .cwt: return L("Nr CWops / stan / kraj")
+        case .sst: return L("Stan / prowincja / kraj")
         case .iaru: return L("Strefa ITU / HQ")
         case .spdx: return role == .spStation ? L("Numer") : L("Województwo")
         case .arrldx: return role == .arrlDX ? L("Stan / prowincja") : L("Moc")
@@ -168,6 +200,9 @@ enum ContestEngine {
         switch kind {
         case .cqww: return String(other.cqZone)
         case .iaru: return String(other.ituZone)
+        case .sst, .cwt:
+            // stacje spoza USA i Kanady nadają prefiks kraju (stany i prowincje trzeba odebrać)
+            return ["K", "VE"].contains(other.entity.prefix) ? "" : other.entity.prefix
         default: return ""
         }
     }
@@ -237,8 +272,10 @@ enum ContestEngine {
         case .arrldx:
             let otherWVE = ["K", "VE"].contains(other.entity.prefix)
             return (role == .arrlDX) == otherWVE ? 3 : 0
-        case .generic:
+        case .generic, .cwt, .sst, .mst:
             return 1
+        case .ttc:
+            return ["80m", "40m"].contains(band) ? 1 : 0                            // tylko 80 i 40 m
         }
     }
 
@@ -273,11 +310,21 @@ enum ContestEngine {
             return [("\(band)|D|\(CTYTable.dxccKey(other))", other.entity.name)]
         case .generic:
             return [("\(band)|D|\(CTYTable.dxccKey(other))", other.entity.name)]
+        case .cwt, .mst, .ttc:
+            let c = call.uppercased()
+            return [("C|\(c)", c)]                                                  // różne znaki, raz w sesji
+        case .sst:
+            if !exch.isEmpty { return [("S|\(exch)", exch)] }                       // stan / prowincja / kraj, raz
+            return [("S|\(other.entity.prefix)", other.entity.name)]
         }
     }
 
-    static func dupeKey(kind: ContestKind, call: String, band: String, mode: String) -> String {
-        kind.dupePerMode ? "\(call.uppercased())|\(band)|\(mode)" : "\(call.uppercased())|\(band)"
+    /// Etap TTC (15 min, od pełnego kwadransa).
+    static func stage(_ time: Date) -> Int { Int(time.timeIntervalSince1970 / 900) }
+
+    static func dupeKey(kind: ContestKind, call: String, band: String, mode: String, time: Date = Date()) -> String {
+        if kind == .ttc { return "\(call.uppercased())|\(band)|S\(stage(time))" }   // raz na pasmo w każdym etapie
+        return kind.dupePerMode ? "\(call.uppercased())|\(band)|\(mode)" : "\(call.uppercased())|\(band)"
     }
 
     /// Wynik sesji (dubel liczony raz; dalsze - bez punktów i mnożników).
@@ -288,7 +335,7 @@ enum ContestEngine {
         var seen = Set<String>(), mults = Set<String>()
         var perBand: [String: ContestScore.BandLine] = [:]
         for qso in qsos {
-            let key = dupeKey(kind: kind, call: qso.call, band: qso.band, mode: qso.mode)
+            let key = dupeKey(kind: kind, call: qso.call, band: qso.band, mode: qso.mode, time: qso.time)
             guard !seen.contains(key) else { result.dupes += 1; continue }
             seen.insert(key)
             result.qsos += 1
@@ -313,12 +360,15 @@ enum ContestEngine {
 
     /// Ocena łączności w trakcie wpisywania (przed zapisem).
     static func evaluate(kind: ContestKind, myCall: String, call: String, band: String, mode: String, exchange: String,
-                         previous: [ContestQSOInfo], cty: CTYTable) -> ContestEvaluation {
+                         previous: [ContestQSOInfo], cty: CTYTable, time: Date = Date()) -> ContestEvaluation {
         var result = ContestEvaluation()
         let other = cty.lookup(call)
         result.match = other
-        let key = dupeKey(kind: kind, call: call, band: band, mode: mode)
-        result.dupe = previous.contains { dupeKey(kind: kind, call: $0.call, band: $0.band, mode: $0.mode) == key }
+        let key = dupeKey(kind: kind, call: call, band: band, mode: mode, time: time)
+        result.dupe = previous.contains { dupeKey(kind: kind, call: $0.call, band: $0.band, mode: $0.mode, time: $0.time) == key }
+        if !band.isEmpty, !kind.bands.contains(band), kind.isWeekly {
+            result.note = L("Pasmo {1} nie jest w tych zawodach punktowane ({2})", band, kind.bands.joined(separator: ", "))
+        }
         guard let me = cty.lookup(myCall), let other, !result.dupe else { return result }
         let role = role(kind: kind, me: me)
         result.points = points(kind: kind, role: role, me: me, other: other, band: band, exchange: exchange)
@@ -379,9 +429,14 @@ enum Cabrillo {
             let khz = String(q.freqHz / 1000)
             let sent = q.extra["STX_STRING"] ?? q.extra["STX"].map { String(format: "%03d", Int($0) ?? 0) } ?? ""
             let rcvd = q.extra["SRX_STRING"] ?? q.extra["SRX"].map { String(format: "%03d", Int($0) ?? 0) } ?? ""
-            let fields = [pad(khz, 5), modeCode(q), date.string(from: q.start), time.string(from: q.start),
-                          pad(myCall.uppercased(), 13), pad(q.rstSent, 3), pad(sent, 6),
-                          pad(q.call.uppercased(), 13), pad(q.rstRcvd, 3), pad(rcvd, 6)]
+            // CWT / SST / MST: wymiana bez RST (imię + numer / stan), jak w N1MM
+            let fields = session.kind.hasRST
+                ? [pad(khz, 5), modeCode(q), date.string(from: q.start), time.string(from: q.start),
+                   pad(myCall.uppercased(), 13), pad(q.rstSent, 3), pad(sent, 6),
+                   pad(q.call.uppercased(), 13), pad(q.rstRcvd, 3), pad(rcvd, 6)]
+                : [pad(khz, 5), modeCode(q), date.string(from: q.start), time.string(from: q.start),
+                   pad(myCall.uppercased(), 13), pad(sent, 14),
+                   pad(q.call.uppercased(), 13), pad(rcvd, 14)]
             lines.append(ADIF.ascii("QSO: " + fields.joined(separator: " ")).trimmingCharacters(in: .whitespaces))
         }
         lines.append("END-OF-LOG:")

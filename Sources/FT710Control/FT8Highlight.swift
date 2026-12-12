@@ -81,6 +81,8 @@ struct FTWorkedIndex {
     var confirmedDXCC = Set<String>(), confirmedDXCCBand = Set<String>()
     var grids = Set<String>(), gridsBand = Set<String>()
     var calls = Set<String>(), callsBand = Set<String>()
+    /// Znak + pasmo + emisja (FT8 osobno od FT4) - szare dekody stacji już zrobionych.
+    var callsBandMode = Set<String>()
 
     /// Strefy i kontynent z pól ADIF łączności (CQZ, ITUZ, CONT), a gdy ich brak - z cty.dat.
     init(qsos: [QSO], cty: CTYTable?, includeEQSL: Bool = false, includeQRZ: Bool = false) {
@@ -88,6 +90,7 @@ struct FTWorkedIndex {
             let band = "|" + qso.band
             let base = QRZClient.baseCall(qso.call.uppercased())
             calls.insert(base); callsBand.insert(base + band)
+            callsBandMode.insert(base + band + "|" + qso.modeLabel.uppercased())
             let grid = String(qso.grid.uppercased().prefix(4))
             if grid.count == 4 { grids.insert(grid); gridsBand.insert(grid + band) }
             let match = cty?.lookup(qso.call)

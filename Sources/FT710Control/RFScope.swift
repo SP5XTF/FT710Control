@@ -39,12 +39,26 @@ final class RFScopeController: ObservableObject {
     private var secondStart = Date()
     private var failed = false
     private var terminateObserver: NSObjectProtocol?
+    private let frameMailbox = ScopeFrameMailbox()
 
     init() {
         model = SpectrumModel()
         model.rangeDB = 60
+        // Ramki z wątku FT4222 (ok. 28/s) przez skrzynkę: na główny wątek czeka najwyżej jedno zadanie,
+        // a gdy nie nadąża - starsze ramki są odrzucane (zostają dwie najnowsze). Wcześniej każda ramka była
+        // osobnym zadaniem: przy chwilowo zajętym głównym wątku kolejka rosła bez końca (w QSO Studio po dwóch
+        // godzinach 24 GB pamięci i program przestawał odpowiadać).
+        let mailbox = frameMailbox
         reader.onEvent = { [weak self] event in
-            Task { @MainActor in self?.handle(event) }
+            if case .frame = event {
+                guard mailbox.put(event) else { return }           // zadanie już czeka - weźmie najnowsze ramki
+                Task { @MainActor in
+                    guard let self else { return }
+                    for queued in mailbox.take() { self.handle(queued) }
+                }
+            } else {
+                Task { @MainActor in self?.handle(event) }
+            }
         }
         // Przy wyjściu z aplikacji zamknij FT4222 porządnie (UnInitialize + Close).
         terminateObserver = NotificationCenter.default.addObserver(
@@ -306,6 +320,19 @@ struct RFScopeView: View {
                 }
             }
             .fixedSize()
+            Picker("", selection: $look.mode) {
+                Text(verbatim: "2D").tag(WaterfallMode.flat)
+                Text(verbatim: "3D").tag(WaterfallMode.threeD)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(width: 80)
+            .help(L("Widok: 2D - waterfall, 3D - perspektywa (to samo co w Konfiguracji → Ekran)"))
+            if look.mode == .threeD {
+                // pochylenie widoku 3D od razu na pasku (0 % - bez zbiegania się linii do środka)
+                Slider(value: $look.tilt3D, in: 0...0.7).frame(width: 70)
+                    .help(L("Perspektywa widoku 3D: w lewo - linie równoległe, bez pochylenia; w prawo - mocniejsze zbieganie do środka"))
+            }
             Button(L("Zapisz ramki")) { scope.saveFrames(vfoHz: vfoHz, modeName: modeName) }
                 .help(L("Zapisuje ostatnie ramki skopu na Biurko (do analizy układu danych radia)"))
                 .fixedSize()
@@ -340,6 +367,9 @@ struct RFScopeView: View {
                 }
             }
             .overlay(alignment: .topLeading) { cursor(in: size) }
+            .overlay(alignment: .topLeading) {
+                if look.mode == .flat { splitHandle(height: size.height) }
+            }
             .contentShape(Rectangle())
             .onContinuousHover { phase in
                 switch phase {
@@ -367,6 +397,34 @@ struct RFScopeView: View {
         .frame(minHeight: embedded ? 220 : totalHeight, maxHeight: embedded ? .infinity : totalHeight)
         .background(Color.black)
         .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+
+    // MARK: - Podział widmo / waterfall
+
+    @State private var splitDragStart: Double?
+
+    /// Linia między widmem a waterfallem (widok 2D): przeciągnięcie zmienia proporcję (jak suwak w Konfiguracji →
+    /// Ekran), dwuklik - domyślne 30%.
+    private func splitHandle(height: CGFloat) -> some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 10)
+            .contentShape(Rectangle())
+            .offset(y: traceHeight(height) - 5)
+            .onHover { inside in
+                if inside { NSCursor.resizeUpDown.push() } else { NSCursor.pop() }
+            }
+            .onTapGesture(count: 2) { look.spectrumFraction = 0.3 }
+            .highPriorityGesture(DragGesture(minimumDistance: 1).onChanged { drag in
+                let start = splitDragStart ?? look.spectrumFraction
+                if splitDragStart == nil { splitDragStart = start }
+                guard height > 0 else { return }
+                let next = min(max(start + Double(drag.translation.height / height), 0.1), 0.75)
+                if abs(next - look.spectrumFraction) > 0.002 { look.spectrumFraction = next }
+            }.onEnded { _ in
+                splitDragStart = nil
+            })
+            .help(L("Przeciągnij, aby zmienić wysokość widma względem waterfalla; dwuklik - domyślnie"))
     }
 
     // MARK: - Przewijanie
@@ -672,5 +730,30 @@ struct ScopePassbandOverlay: View {
             }
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// Skrzynka na ramki skopu między wątkiem FT4222 a głównym: najwyżej dwie najnowsze ramki i jedno zaplanowane zadanie.
+final class ScopeFrameMailbox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var pending: [FT4222ScopeReader.Event] = []
+    private var scheduled = false
+
+    /// Dodaje ramkę; `true` - trzeba zaplanować zadanie na głównym wątku (żadne jeszcze nie czeka).
+    func put(_ event: FT4222ScopeReader.Event) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        pending.append(event)
+        if pending.count > 2 { pending.removeFirst(pending.count - 2) }
+        if scheduled { return false }
+        scheduled = true
+        return true
+    }
+
+    func take() -> [FT4222ScopeReader.Event] {
+        lock.lock(); defer { lock.unlock() }
+        let events = pending
+        pending.removeAll()
+        scheduled = false
+        return events
     }
 }

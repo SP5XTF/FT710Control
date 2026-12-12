@@ -23,6 +23,11 @@ final class CWManager: ObservableObject {
 
     // MARK: Nadawanie
     @Published var txWPM: Double { didSet { save("txWPM", txWPM) } }
+    /// Podsłuch własnego kluczowania w Macu (radio przez USB w czasie nadawania nie podaje dźwięku).
+    @Published var sidetone: Bool { didSet { save("sidetone", sidetone); if !sidetone { sidetonePlayer.stop() } } }
+    @Published var sidetonePitch: Double { didSet { save("sidetonePitch", sidetonePitch) } }
+    @Published var sidetoneVolume: Double { didSet { save("sidetoneVolume", sidetoneVolume) } }
+    private let sidetonePlayer = CWSidetone()
     @Published var keyPort: String { didSet { save("keyPort", keyPort) } }
     @Published var keyLine: CWKeyer.Line { didSet { save("keyLine", keyLine.rawValue) } }
     /// Sposób nadawania: linia DTR/RTS drugiego portu albo wbudowany klucz radia przez CAT (KM/KY).
@@ -83,9 +88,14 @@ final class CWManager: ObservableObject {
     init() {
         let d = UserDefaults.standard
         decoderEnabled = d.object(forKey: "cw.decoder") as? Bool ?? true
-        useModel = d.object(forKey: "cw.model") as? Bool ?? true
+        // model językowy dekodera domyślnie wyłączony - w testach na żywo (QSO Studio) częściej psuł odczyt niż pomagał
+        useModel = d.object(forKey: "cw.model") as? Bool ?? false
         decoderAPF = d.object(forKey: "cw.decoderAPF") as? Bool ?? false
         txWPM = d.object(forKey: "cw.txWPM") as? Double ?? 20
+        // domyślnie wyłączony: FT-710 ma własny podsłuch w głośniku radia - włącz, gdy słuchasz przez Maca
+        sidetone = d.object(forKey: "cw.sidetone") as? Bool ?? false
+        sidetonePitch = d.object(forKey: "cw.sidetonePitch") as? Double ?? 600
+        sidetoneVolume = d.object(forKey: "cw.sidetoneVolume") as? Double ?? 0.5
         keyPort = d.string(forKey: "cw.keyPort") ?? ""
         keyLine = CWKeyer.Line(rawValue: d.string(forKey: "cw.keyLine") ?? "") ?? .dtr
         method = TXMethod(rawValue: d.string(forKey: "cw.method") ?? "") ?? .line
@@ -206,6 +216,10 @@ final class CWManager: ObservableObject {
         sending = true
         sendProgress = 0
         sendingText = message
+        if sidetone {
+            sidetonePlayer.play(message, wpm: txWPM, pitch: sidetonePitch, volume: Float(sidetoneVolume),
+                                device: audio?.speakerOut ?? 0)
+        }
         keyer.send(message, wpm: txWPM, progress: { [weak self] fraction in
             Task { @MainActor in self?.sendProgress = fraction }
         }, done: { [weak self] outcome in
@@ -213,6 +227,7 @@ final class CWManager: ObservableObject {
                 guard let self else { return }
                 self.sending = false
                 self.sendProgress = 0
+                if case .completed = outcome {} else { self.sidetonePlayer.stop() }
                 switch outcome {
                 case .completed: self.txMessage = L("Nadano: {1}", message)
                 case .stopped: self.txMessage = L("Nadawanie zatrzymane.")
@@ -224,6 +239,7 @@ final class CWManager: ObservableObject {
 
     func stop() {
         keyer.stop()
+        sidetonePlayer.stop()
         if radioKeyerTask != nil {
             radioKeyerTask?.cancel()
             cat?.send("KY00;")                                       // natychmiastowy STOP klucza radia
@@ -267,6 +283,11 @@ final class CWManager: ObservableObject {
                     break
                 }
                 cat.send("KY05;")
+                // podsłuch w Macu - kawałek po kawałku razem z kluczem radia
+                if self.sidetone {
+                    self.sidetonePlayer.play(chunk, wpm: Double(wpm), pitch: self.sidetonePitch,
+                                             volume: Float(self.sidetoneVolume), device: self.audio?.speakerOut ?? 0)
+                }
                 if index == 0 {
                     // czy radio faktycznie nadaje? (RI: P4 = 1 → TX)
                     try? await Task.sleep(nanoseconds: 700_000_000)
@@ -284,7 +305,7 @@ final class CWManager: ObservableObject {
                             cat.send("KY00;")
                         }
                     }
-                    if failure != nil { break }
+                    if failure != nil { self.sidetonePlayer.stop(); break }
                 }
                 let length = CWKeyer.duration(of: chunk, wpm: Double(wpm)) + 0.6     // + zapas na start i BK-IN
                 let start = Date()
@@ -296,7 +317,7 @@ final class CWManager: ObservableObject {
                 elapsed += length
                 if cancelled { break }
             }
-            if cancelled { cat.send("KY00;") }
+            if cancelled { cat.send("KY00;"); self.sidetonePlayer.stop() }
             // przywrócenie pamięci 5, jej typu, prędkości i stanu klucza
             if let oldText { cat.send("KM5\(oldText);") }
             if let oldType, !oldType.isEmpty { cat.send("EX020210\(oldType);") }
@@ -395,6 +416,7 @@ final class CWManager: ObservableObject {
     /// Zgoda na TX cofnięta albo rozłączenie - klucz natychmiast zwolniony, port zamknięty.
     func shutdownTX() {
         keyer.stop()
+        sidetonePlayer.stop()
         keyer.close()
         if radioKeyerTask != nil {
             radioKeyerTask?.cancel()

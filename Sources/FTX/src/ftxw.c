@@ -206,13 +206,19 @@ static void subtract(ftx_waterfall_t *wf, const ftx_candidate_t *c, const uint8_
         int fpos0 = (c->freq_offset + tones[k]) * fosr + c->freq_sub;    // pozycja w podziałach częstotliwości
         for (int dt = 0; dt < tosr; ++dt) {
             int tpos = tpos0 + dt;
+            // Kandydat może zaczynać się przed początkiem nagrania (ujemne time_offset, DT poniżej ok. -0,6 s).
+            // Dzielenie w C zaokrągla do zera: tpos = -1 dawało block 0 i tsub -1, czyli odczyt przed tablicą
+            // (crash EXC_BAD_ACCESS w ftxw_decode - poprawka z QSO Studio 0.9.23).
+            if (tpos < 0) continue;
             int block = tpos / tosr, tsub = tpos % tosr;
-            if (block < 0 || block >= wf->num_blocks) continue;
+            if (block >= wf->num_blocks) continue;
             for (int df = -FTXW_SUB_SPREAD; df <= FTXW_SUB_SPREAD; ++df) {
                 int fpos = fpos0 + df;
                 if (fpos < 0) continue;
                 int bin = fpos / fosr, fsub = fpos % fosr;
                 if (bin >= wf->num_bins) continue;
+                long at = cell(wf, block, tsub, fsub, bin) - wf->mag;
+                if (at < 0 || at >= (long)wf->num_blocks * wf->block_stride) continue;
                 WF_ELEM_T *p = cell(wf, block, tsub, fsub, bin);
                 if (*p > noise) *p = (WF_ELEM_T)noise;
             }

@@ -275,11 +275,13 @@ extension FT8Manager {
     /// Zgoda „Odblokuj TX” z okna głównego; jej cofnięcie przerywa nadawanie natychmiast.
     func setTXArmed(_ armed: Bool) {
         txArmed = armed
+        if !armed, tuning { stopTune() }
         if !armed, transmitting || txEnabled { haltTX(L("Cofnięto „Odblokuj TX” - nadawanie zatrzymane.")) }
     }
 
     func txEnabledChanged() {
         touch()
+        if txEnabled, tuning { stopTune() }                    // komunikat ma pierwszeństwo przed Tune
         if !txEnabled { preparingSlot = nil }              // bieżące nadawanie kończy się normalnie (jak w WSJT-X)
     }
 
@@ -302,7 +304,10 @@ extension FT8Manager {
         let slotStart = (now / period).rounded(.down) * period
         let into = now - slotStart
         let next = slotStart + period
-        let lateLimit = mode == .ft8 ? 2.0 : 0.8           // spóźniony start w bieżącym cyklu (początek obcięty)
+        // spóźniony start w bieżącym cyklu (jak w WSJT-X): włączenie nadawania w „swoim” cyklu nadaje od razu,
+        // z obciętym początkiem (reszta na właściwym miejscu, DT = 0). Wcześniej tylko do 2 s - potem czekało
+        // na następny cykl. Do ok. połowy komunikatu odbiorca ma jeszcze szansę go zdekodować.
+        let lateLimit = mode == .ft8 ? 7.0 : 2.0
         if isTXSlot(slotStart), into < lateLimit, activeSlot != slotStart, preparingSlot != slotStart {
             prepareTX(for: slotStart)
         } else if isTXSlot(next), next - now < 0.5, activeSlot != next, preparingSlot != next {
@@ -361,6 +366,7 @@ extension FT8Manager {
         let audioStart = slot + 0.5                            // nominalny początek sygnału (DT = 0)
         var samples = original
         var startAt = audioStart
+        var lateStartNote: String?
         let now = Date().timeIntervalSince1970
         if now + 0.15 > audioStart {
             // spóźniony start: obcinamy początek, żeby reszta była na właściwym miejscu w cyklu
@@ -368,6 +374,12 @@ extension FT8Manager {
             guard skip < samples.count - Int(rate * 3) else { return }
             samples.removeFirst(skip)
             startAt = audioStart + Double(skip) / rate
+            // łagodny początek obciętego sygnału (bez trzasku i rozlania widma przy skoku od zera)
+            let ramp = min(samples.count, Int(rate * 0.02))
+            for i in 0..<ramp { samples[i] *= (1 - cos(Float.pi * Float(i) / Float(ramp))) / 2 }
+            if skip > Int(rate * 0.3) {
+                lateStartNote = L("Spóźniony start o {1} s - początek komunikatu obcięty", String(format: "%.1f", Double(skip) / rate))
+            }
         }
         let level = Float(txLevel)
         if level != 1 { for i in samples.indices { samples[i] *= level } }
@@ -395,7 +407,8 @@ extension FT8Manager {
         transmitting = true
         txText = text
         txProgress = 0
-        txStatus = nil
+        txStatus = lateStartNote
+        if lateStartNote != nil { txStatusIsInfo = true }
         txStartedAt = startAt
         txDuration = Double(samples.count) / rate
         receiver.suppress(slotStart: slot)                     // własnego sygnału nie dekodujemy
@@ -462,11 +475,70 @@ extension FT8Manager {
 
     /// Natychmiastowe zatrzymanie („Zatrzymaj” / Halt Tx w WSJT-X) i wyłączenie TX.
     func haltTX(_ message: String? = nil) {
+        if tuning { stopTune() }
         txGeneration += 1                                      // unieważnia przygotowania i zaplanowane PTT
         preparingSlot = nil
         if transmitting { stopAudioAndPTT() }
         if txEnabled { txEnabled = false }
         if let message { txStatus = message }
+    }
+
+    // MARK: Tune
+
+    /// Ton ciągły na częstotliwości nadawania z poziomem TX (suwak działa na żywo) - do strojenia tunera / anteny
+    /// i ustawienia ALC. Wyłącza się przyciskiem, po 2 minutach, przy nadawaniu komunikatu albo cofnięciu zgody TX.
+    func toggleTune() {
+        if tuning { stopTune(); return }
+        if let reason = txBlockReason() { txStatus = reason; return }
+        if transmitting || txEnabled { haltTX() }
+        guard let cat, let audio else { return }
+        let rate = 48_000.0
+        let seconds = 2.0                                       // bufor w pętli - pełna liczba okresów tonu
+        let freq = (Double(txFreq) * seconds).rounded() / seconds
+        let count = Int(rate * seconds)
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)) else { return }
+        buffer.frameLength = AVAudioFrameCount(count)
+        let data = buffer.floatChannelData![0]
+        for i in 0..<count { data[i] = Float(sin(2 * Double.pi * freq * Double(i) / rate)) }
+        let engine = AVAudioEngine()
+        let player = AVAudioPlayerNode()
+        do {
+            try engine.outputNode.auAudioUnit.setDeviceID(audio.radioOut)
+            engine.attach(player)
+            engine.connect(player, to: engine.mainMixerNode, format: format)
+            engine.prepare()
+            try engine.start()
+        } catch {
+            txStatus = L("Audio TX: {1}", error.localizedDescription)
+            return
+        }
+        player.volume = Float(txLevel)
+        player.scheduleBuffer(buffer, at: nil, options: .loops)
+        cat.ptt(true)
+        player.play()
+        tuneEngine = engine
+        txPlayer = player                                       // suwak poziomu TX zmienia głośność na żywo
+        tuning = true
+        txStatus = L("Tune: ton {1} Hz - ustaw tuner / ALC; wyłączy się sam po 2 minutach", txFreq)
+        txStatusIsInfo = true
+        tuneTimer?.invalidate()
+        tuneTimer = Timer.scheduledTimer(withTimeInterval: 120, repeats: false) { [weak self] _ in
+            Task { @MainActor in self?.stopTune() }
+        }
+    }
+
+    func stopTune() {
+        tuneTimer?.invalidate()
+        tuneTimer = nil
+        guard tuning else { return }
+        tuning = false
+        txPlayer?.stop()
+        tuneEngine?.stop()
+        tuneEngine = nil
+        txPlayer = nil
+        cat?.ptt(false)
+        txStatus = nil
     }
 
     private func stopAudioAndPTT() {

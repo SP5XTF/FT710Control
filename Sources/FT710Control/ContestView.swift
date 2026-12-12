@@ -29,7 +29,7 @@ struct ContestView: View {
             HStack(alignment: .top, spacing: 14) {
                 entryPanel
                 Divider()
-                scorePanel.frame(width: 300)
+                scorePanel.frame(width: 340)
             }
             Divider()
             recentList
@@ -68,13 +68,19 @@ struct ContestView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 10) {
                 Text(L("ZAWODY")).font(.caption.bold()).foregroundStyle(Theme.header)
-                Text("\(contest.session.kind.name) · \(contest.session.mode.rawValue)").font(.headline)
+                Text("\(contest.session.kind.name) · \(contest.session.mode.rawValue)").font(.title3.bold())
+                if contest.session.kind == .ttc { TTCStageBadge() }
                 Menu(L("Nowe zawody…")) {
-                    ForEach(ContestKind.allCases) { kind in
+                    ForEach(ContestKind.allCases.filter { !$0.isWeekly }) { kind in
                         Menu(kind.name) {
-                            ForEach(ContestMode.allCases) { mode in
+                            ForEach(kind.modes) { mode in
                                 Button(mode.rawValue) { pendingKind = kind; pendingMode = mode; confirmNew = true }
                             }
+                        }
+                    }
+                    Section(L("Cotygodniowe mini-zawody CW")) {
+                        ForEach(ContestKind.allCases.filter(\.isWeekly)) { kind in
+                            Button(kind.name) { pendingKind = kind; pendingMode = .cw; confirmNew = true }
                         }
                     }
                 }
@@ -92,10 +98,9 @@ struct ContestView: View {
                     .disabled(contest.qsos.isEmpty)
                     .help(L("Łączności zawodów są w osobnym logu - tu można je dodać do głównego dziennika (bez dubli)"))
             }
-            .controlSize(.small)
             HStack(spacing: 10) {
                 Text(contest.session.kind.summary)
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Text(Lr(cty.status)).font(.caption2).foregroundStyle(.secondary)
@@ -112,31 +117,54 @@ struct ContestView: View {
     private var entryPanel: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .bottom, spacing: 8) {
-                field(L("Znak")) {
+                // duże pola jak w formularzu nowej łączności (styl QLog)
+                EntryField(L("Znak")) {
                     TextField("", text: $contest.call)
-                        .font(.system(size: 22, weight: .semibold, design: .monospaced))
-                        .frame(width: 190)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 30, weight: .bold, design: .monospaced))
+                        .foregroundStyle(Theme.header)
                         .focused($callFocused)
                         .onSubmit(submit)
+                        .entryBox(height: 48, highlighted: callFocused)
+                        .frame(width: 260)
                 }
-                field("RST") {
-                    TextField("", text: $contest.rstRcvd)
-                        .font(.system(size: 16, design: .monospaced))
-                        .frame(width: 56)
-                        .onSubmit(submit)
+                if contest.session.kind.hasRST {
+                    EntryField("RST") {
+                        TextField("", text: $contest.rstRcvd)
+                            .textFieldStyle(.plain)
+                            .font(.system(size: 26, weight: .medium, design: .monospaced))
+                            .onSubmit(submit)
+                            .entryBox(height: 48)
+                            .frame(width: 96)
+                    }
                 }
-                field(contest.receivedLabel) {
+                if contest.session.kind.hasName {
+                    EntryField(L("Imię")) {
+                        TextField("", text: Binding(get: { contest.rcvdName },
+                                                    set: { contest.rcvdName = $0.uppercased(); contest.nameEdited() }))
+                            .textFieldStyle(.plain)
+                            .font(.system(size: 26, weight: .medium, design: .monospaced))
+                            .onSubmit(submit)
+                            .entryBox(height: 48)
+                            .frame(width: 150)
+                    }
+                }
+                EntryField(contest.receivedLabel) {
                     TextField("", text: Binding(get: { contest.exchange },
                                                 set: { contest.exchange = $0.uppercased(); contest.exchangeEdited() }))
-                        .font(.system(size: 16, design: .monospaced))
-                        .frame(width: 110)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 26, weight: .medium, design: .monospaced))
                         .onSubmit(submit)
+                        .entryBox(height: 48)
+                        .frame(width: 160)
                 }
-                Button(L("Zapisz")) { submit() }                          // Enter obsługują pola (bez podwójnego zapisu)
+                Button { submit() } label: { Label(L("Zapisz"), systemImage: "square.and.arrow.down") }   // Enter obsługują pola
+                    .controlSize(.large)
                     .disabled(contest.call.count < 3)
                 Button(L("Spot")) {
                     if let last = contest.lastLogged { spotting = ContestSpot(command: contest.spotCommand(last)) }
                 }
+                .controlSize(.large)
                 .disabled(contest.lastLogged == nil)
                 .help(L("Wyślij na DX Cluster spot ostatnio zapisanej stacji (polecenie do poprawienia przed wysłaniem)"))
             }
@@ -154,21 +182,22 @@ struct ContestView: View {
             }
             .controlSize(.small)
             HStack(spacing: 12) {
-                Text(L("Nadaję: {1}", contest.sentExchange)).font(.system(.callout, design: .monospaced))
-                if !contest.sendsSerial {
-                    Text(L("Moja wymiana")).font(.caption)
+                Text(L("Nadaję: {1}", contest.sentExchange)).font(.system(size: 17, weight: .semibold, design: .monospaced))
+                if !contest.sendsSerial || contest.session.kind == .mst {
+                    Text(contest.session.kind == .mst ? L("Moje imię") : L("Moja wymiana")).font(.callout).foregroundStyle(.secondary)
                     TextField("", text: $contest.session.myExchange)
-                        .frame(width: 80)
-                        .controlSize(.small)
+                        .frame(width: contest.session.kind.hasName ? 140 : 100)
                         .help(myExchangeHelp)
                 }
-                Text(L("Pasmo: {1}", contest.currentBand.isEmpty ? "–" : contest.currentBand)).font(.caption)
+                Text(L("Pasmo: {1}", contest.currentBand.isEmpty ? "–" : contest.currentBand))
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(BandColors.color(contest.currentBand))
             }
             if let message = contest.message.map(Lr) {
-                Text(message).font(.caption).foregroundStyle(message.hasPrefix(L("DUBEL")) ? Color.red : Color.secondary)
+                Text(message).font(.callout).foregroundStyle(message.hasPrefix(L("DUBEL")) ? Color.red : Color.secondary)
             }
             Text(L("Enter zapisuje, Esc czyści. Dubel: drugi Enter zapisuje mimo to (0 punktów)."))
-                .font(.caption2).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -179,6 +208,9 @@ struct ContestView: View {
         case .iaru: return L("Twoja strefa ITU (Polska: 28) albo skrót organizacji dla stacji HQ")
         case .spdx: return L("Litera Twojego województwa: B, C, D, F, G, J, K, L, M, O, P, R, S, U, W, Z")
         case .arrldx: return contest.role == .arrlDX ? L("Moc nadajnika (np. 100 albo KW)") : L("Twój stan lub prowincja")
+        case .cwt: return L("Imię i numer CWops (np. MIREK 1234); bez członkostwa: imię i prefiks kraju (np. MIREK SP)")
+        case .sst: return L("Imię i prefiks kraju, np. MIREK SP")
+        case .mst: return L("Twoje imię - numer dodaje się sam")
         default: return ""
         }
     }
@@ -199,10 +231,11 @@ struct ContestView: View {
         let e = contest.evaluation
         HStack(spacing: 8) {
             if let m = e.match {
+                Text(CountryFlag.emoji(for: m.entity)).font(.system(size: 22))
                 Text("\(m.entity.name) · \(m.continent) · CQ \(m.cqZone) · ITU \(m.ituZone)")
-                    .font(.callout)
+                    .font(.system(size: 16, weight: .medium))
             } else if contest.call.count >= 3 {
-                Text(L("nieznany prefiks")).font(.callout).foregroundStyle(.secondary)
+                Text(L("nieznany prefiks")).font(.system(size: 16)).foregroundStyle(.secondary)
             }
             if e.dupe {
                 chip(L("DUBEL"), .red)
@@ -212,7 +245,7 @@ struct ContestView: View {
             }
             if let note = e.note { Text(note).font(.caption).foregroundStyle(.orange) }
         }
-        .frame(minHeight: 22)
+        .frame(minHeight: 30)
     }
 
     private func chip(_ text: String, _ color: Color) -> some View {
@@ -225,32 +258,32 @@ struct ContestView: View {
 
     private var scorePanel: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(L("WYNIK")).font(.caption.bold()).foregroundStyle(Theme.header)
-            Grid(alignment: .trailing, horizontalSpacing: 14, verticalSpacing: 3) {
+            Text(L("WYNIK")).font(.callout.bold()).foregroundStyle(Theme.header)
+            Grid(alignment: .trailing, horizontalSpacing: 16, verticalSpacing: 4) {
                 GridRow {
                     Text(L("Pasmo")).gridColumnAlignment(.leading)
                     Text("QSO"); Text(L("Pkt")); Text(L("Mn."))
                 }
-                .font(.caption.bold()).foregroundStyle(.secondary)
+                .font(.callout.bold()).foregroundStyle(.secondary)
                 ForEach(contest.score.bands, id: \.band) { line in
                     GridRow {
                         Text(line.band).gridColumnAlignment(.leading)
                         Text("\(line.qsos)"); Text("\(line.points)"); Text("\(line.mults)")
                     }
-                    .font(.system(.callout, design: .monospaced))
+                    .font(.system(size: 15, design: .monospaced))
                 }
                 Divider().gridCellColumns(4)
                 GridRow {
                     Text(L("Razem")).gridColumnAlignment(.leading)
                     Text("\(contest.score.qsos)"); Text("\(contest.score.points)"); Text("\(contest.score.multipliers)")
                 }
-                .font(.system(.callout, design: .monospaced).bold())
+                .font(.system(size: 15, weight: .bold, design: .monospaced))
             }
             Text(L("Wynik: {1}", contest.score.total.formatted()))
-                .font(.system(size: 22, weight: .bold, design: .monospaced))
+                .font(.system(size: 30, weight: .bold, design: .monospaced))
                 .foregroundStyle(Theme.accent)
             Text(L("Tempo: {1}/h (10 min) · {2} QSO w ostatniej godzinie", contest.rate10, contest.rate60))
-                .font(.caption)
+                .font(.callout)
             if contest.score.dupes > 0 {
                 Text(L("Duble w logu: {1} (bez punktów)", contest.score.dupes)).font(.caption).foregroundStyle(.secondary)
             }
@@ -263,7 +296,7 @@ struct ContestView: View {
     private var recentList: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(L("LOG ZAWODÓW ({1})", contest.qsos.count)).font(.caption.bold()).foregroundStyle(Theme.header)
+                Text(L("LOG ZAWODÓW ({1})", contest.qsos.count)).font(.callout.bold()).foregroundStyle(Theme.header)
                 Button(L("Edytuj…")) {
                     if let id = selection.first, let q = contest.qsos.first(where: { $0.id == id }) { editing = q }
                 }
@@ -281,12 +314,15 @@ struct ContestView: View {
                 TableColumn(L("Tryb")) { q in Text(q.mode) }.width(min: 40, ideal: 50)
                 TableColumn(L("Znak")) { q in Text(q.call).bold() }.width(min: 80, ideal: 110)
                 TableColumn(L("Wysłane")) { q in
-                    Text("\(q.rstSent) \(q.extra["STX_STRING"] ?? q.extra["STX"].map { String(format: "%03d", Int($0) ?? 0) } ?? "")")
+                    Text(contest.session.kind.hasRST
+                         ? "\(q.rstSent) \(q.extra["STX_STRING"] ?? q.extra["STX"].map { String(format: "%03d", Int($0) ?? 0) } ?? "")"
+                         : q.extra["STX_STRING"] ?? "")
                         .monospaced()
                 }
                 .width(min: 70, ideal: 90)
                 TableColumn(L("Odebrane")) { q in
-                    Text("\(q.rstRcvd) \(q.extra["SRX_STRING"] ?? q.extra["SRX"] ?? "")").monospaced()
+                    Text(contest.session.kind.hasRST ? "\(q.rstRcvd) \(q.extra["SRX_STRING"] ?? q.extra["SRX"] ?? "")"
+                                                     : q.extra["SRX_STRING"] ?? "").monospaced()
                 }
                 .width(min: 70, ideal: 90)
                 TableColumn(L("Kraj")) { q in Text(q.extra["COUNTRY"] ?? "").foregroundStyle(.secondary) }
@@ -453,8 +489,8 @@ struct ContestQSOEditView: View {
             Text(L("Łączność zniknie z logu zawodów (wynik, Cabrillo). Główny dziennik pozostaje bez zmian."))
         }
         .onAppear {
-            sent = qso.extra["STX"] ?? qso.extra["STX_STRING"] ?? ""
-            received = qso.extra["SRX"] ?? qso.extra["SRX_STRING"] ?? ""
+            sent = qso.extra["STX_STRING"] ?? qso.extra["STX"] ?? ""
+            received = qso.extra["SRX_STRING"] ?? qso.extra["SRX"] ?? ""
         }
     }
 
@@ -462,10 +498,24 @@ struct ContestQSOEditView: View {
     private func save() {
         let s = sent.uppercased().trimmingCharacters(in: .whitespaces)
         let r = received.uppercased().trimmingCharacters(in: .whitespaces)
-        if qso.extra["STX"] != nil, let n = Int(s) { qso.extra["STX"] = String(n) } else if qso.extra["STX"] == nil { qso.extra["STX_STRING"] = s } else { qso.extra["STX"] = nil; qso.extra["STX_STRING"] = s }
-        if qso.extra["SRX"] != nil, let n = Int(r) { qso.extra["SRX"] = String(n) } else if qso.extra["SRX"] == nil { qso.extra["SRX_STRING"] = r } else { qso.extra["SRX"] = nil; qso.extra["SRX_STRING"] = r }
+        apply(s, number: "STX", text: "STX_STRING")
+        apply(r, number: "SRX", text: "SRX_STRING")
         onSave(qso)
         dismiss()
+    }
+
+    /// Numer w STX/SRX, tekst w *_STRING; wymiana z imieniem (MST: „JOHN 12”) - oba pola, numer z końca.
+    private func apply(_ value: String, number: String, text: String) {
+        let hadNumber = qso.extra[number] != nil, hadText = qso.extra[text] != nil
+        if hadNumber, hadText {
+            qso.extra[text] = value
+            if let last = value.split(separator: " ").last, let n = Int(last) { qso.extra[number] = String(n) }
+        } else if hadNumber, let n = Int(value) {
+            qso.extra[number] = String(n)
+        } else {
+            qso.extra[number] = nil
+            qso.extra[text] = value
+        }
     }
 }
 
@@ -560,5 +610,48 @@ struct ContestArchiveView: View {
         }
         .padding(18)
         .frame(width: 700, height: 420)
+    }
+}
+
+
+/// TTC: bieżący etap rundy (wtorek 19:30–20:29:59 UTC, 4 etapy po 15 min) i czas do jego końca.
+/// W każdym etapie tę samą stację można zaliczyć ponownie na tym samym paśmie.
+private struct TTCStageBadge: View {
+    private static let roman = ["I", "II", "III", "IV"]
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let info = Self.stage(at: context.date)
+            Group {
+                if let info {
+                    Text(L("Etap {1} · {2}", Self.roman[info.index], Self.clock(info.remaining)))
+                        .font(.callout.bold().monospacedDigit())
+                        .padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(Theme.header.opacity(0.85), in: Capsule())
+                        .foregroundStyle(.black)
+                        .help(L("Bieżący etap TTC i czas do jego końca - w nowym etapie tę samą stację można zrobić ponownie na tym samym paśmie"))
+                } else {
+                    Text(L("poza rundą (wtorek 19:30-20:30 UTC)"))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    /// Etap 0…3 i sekundy do końca etapu; nil poza rundą.
+    static func stage(at date: Date) -> (index: Int, remaining: Int)? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let parts = calendar.dateComponents([.weekday, .hour, .minute, .second], from: date)
+        guard parts.weekday == 3 else { return nil }                         // wtorek
+        let seconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
+        let start = 19 * 3600 + 30 * 60
+        guard seconds >= start, seconds < start + 3600 else { return nil }
+        let offset = seconds - start
+        return (offset / 900, 900 - offset % 900)
+    }
+
+    private static func clock(_ seconds: Int) -> String {
+        String(format: "%02d:%02d", seconds / 60, seconds % 60)
     }
 }

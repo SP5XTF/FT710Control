@@ -172,7 +172,7 @@ struct PanelWindowView: View {
         .frame(minWidth: 640, minHeight: 320)
         .background(Theme.background)
         .preferredColorScheme(.dark)
-        .background(WindowTitleSetter(title: L(tab.rawValue), window: $window))
+        .background(WindowTitleSetter(title: L(tab.rawValue), key: "panel:" + tab.rawValue, window: $window))
     }
 }
 
@@ -196,14 +196,26 @@ struct WindowTabsMenu: View {
                     token += 1
                 }
             }
+            if others.count > 0 {
+                Divider()
+                Button(L("Zgrupuj wszystkie okna w karty")) { WindowLayouts.groupAll(); token += 1 }
+            }
             if let window, (window.tabbedWindows?.count ?? 0) > 1 {
                 Divider()
                 Button(L("Odłącz tę kartę do osobnego okna")) {
                     window.moveTabToNewWindow(nil)
                     token += 1
                 }
-                Button(L("Pokaż pasek kart")) { window.toggleTabBar(nil) }
+                Button(L("Rozdziel wszystkie karty na osobne okna")) { WindowLayouts.ungroupAll(); token += 1 }
             }
+            if let window {
+                Divider()
+                Button((window.tabGroup?.isTabBarVisible ?? false) ? L("Ukryj pasek kart") : L("Pokaż pasek kart")) {
+                    window.toggleTabBar(nil); token += 1
+                }
+            }
+            Divider()
+            Text(L("Okno można też przeciągnąć za kartę na pasek kart innego okna"))
         } label: {
             Image(systemName: "square.on.square")
         }
@@ -218,11 +230,13 @@ struct WindowTabsMenu: View {
 /// na pasku okna - można je łączyć w karty z oknami zakładek i ze sobą.
 struct TabbableWindow: ViewModifier {
     let title: String
+    /// Klucz okna do zapisanych układów (id sceny: "logbook", "heard"…).
+    var id: String?
     @State private var window: NSWindow?
 
     func body(content: Content) -> some View {
         content
-            .background(WindowTitleSetter(title: title, window: $window))
+            .background(WindowTitleSetter(title: title, key: id, window: $window))
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { WindowTabsMenu(window: window) }
             }
@@ -230,23 +244,45 @@ struct TabbableWindow: ViewModifier {
 }
 
 extension View {
-    func tabbableWindow(_ title: String) -> some View { modifier(TabbableWindow(title: title)) }
+    func tabbableWindow(_ title: String, id: String? = nil) -> some View { modifier(TabbableWindow(title: title, id: id)) }
 }
 
 /// Okna, które można łączyć w karty (do menu kart).
 @MainActor
 enum PanelWindowRegistry {
     private static var refs: [WeakWindow] = []
-    private final class WeakWindow { weak var window: NSWindow?; init(_ w: NSWindow) { window = w } }
+    private final class WeakWindow {
+        weak var window: NSWindow?
+        var key: String?
+        init(_ w: NSWindow, key: String?) { window = w; self.key = key }
+    }
 
     static var windows: [NSWindow] {
         refs.removeAll { $0.window == nil }
         return refs.compactMap(\.window)
     }
 
-    static func register(_ window: NSWindow) {
-        guard !windows.contains(where: { $0 === window }) else { return }
-        refs.append(WeakWindow(window))
+    static func register(_ window: NSWindow, key: String? = nil) {
+        refs.removeAll { $0.window == nil }
+        if let ref = refs.first(where: { $0.window === window }) {
+            if let key { ref.key = key }
+            return
+        }
+        refs.append(WeakWindow(window, key: key))
+        WindowTabBarPreference.applyOnOpen(window)
+    }
+
+    /// Klucz okna do układów: "panel:FT8/FT4", "logbook", "heard"… (nil - okno spoza układów).
+    static func key(of window: NSWindow) -> String? {
+        if let key = refs.first(where: { $0.window === window })?.key { return key }
+        guard let raw = window.identifier?.rawValue, !raw.isEmpty else { return nil }
+        let id = raw.components(separatedBy: "-AppWindow").first ?? raw
+        return WindowLayout.reopenableIDs.contains(id) ? id : nil
+    }
+
+    /// Otwarte okno o danym kluczu.
+    static func window(forKey key: String) -> NSWindow? {
+        windows.first { self.key(of: $0) == key }
     }
 }
 
@@ -254,16 +290,17 @@ enum PanelWindowRegistry {
 /// i przekazuje okno widokowi.
 struct WindowTitleSetter: NSViewRepresentable {
     let title: String
+    var key: String? = nil
     @Binding var window: NSWindow?
 
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
-        DispatchQueue.main.async { configure(view) }
+        DispatchQueue.main.async { [weak view] in if let view { configure(view) } }   // bez trzymania zamkniętych widoków
         return view
     }
 
     func updateNSView(_ view: NSView, context: Context) {
-        DispatchQueue.main.async { configure(view) }
+        DispatchQueue.main.async { [weak view] in if let view { configure(view) } }   // bez trzymania zamkniętych widoków
     }
 
     private func configure(_ view: NSView) {
@@ -274,7 +311,7 @@ struct WindowTitleSetter: NSViewRepresentable {
             // .automatic: macOS łączy okna w karty sam tylko przy ustawieniu systemowym „Preferuj karty: zawsze”;
             // poza tym - z menu kart w nagłówku okna
             win.tabbingMode = .automatic
-            PanelWindowRegistry.register(win)
+            PanelWindowRegistry.register(win, key: key)
         }
         if window !== win { window = win }
     }

@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import AppKit
 
 /// Zakładka DX CLUSTER: połączenie, tabela spotów z filtrami, konsola węzła.
@@ -20,6 +21,10 @@ struct DXClusterView: View {
     @AppStorage("clusterSetsMode") private var setsMode = true
     @State private var selection = Set<DXSpot.ID>()
     @State private var password = ""
+    @State private var showExtras = false
+    /// Odświeżanie licznika połączonych dodatkowych węzłów (zmieniają się rzadko - co kilka sekund wystarczy).
+    @State private var extrasConnected = 0
+    private let extrasTimer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
 
     private static let timeFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -29,21 +34,36 @@ struct DXClusterView: View {
         return f
     }()
 
+    /// Najwęższa lista spotów (przy węższym oknie, np. odpiętym - suwak poziomy zamiast ściskania przycisków).
+    private static let listMinWidth: CGFloat = 640
+    private static let minWidth: CGFloat = listMinWidth + 10 + 360
+
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            VStack(alignment: .leading, spacing: 6) {
-                connectionRow
-                filterRow
-                spotTable
+        GeometryReader { geo in
+            ScrollView(geo.size.width < Self.minWidth ? .horizontal : [], showsIndicators: true) {
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        connectionRow
+                        filterRow
+                        spotTable
+                    }
+                    .frame(minWidth: Self.listMinWidth, maxWidth: .infinity)
+                    consolePanel.frame(width: 360)
+                }
+                .frame(width: max(geo.size.width, Self.minWidth), height: geo.size.height)
             }
-            consolePanel.frame(width: 360)
+        }
+        .onReceive(extrasTimer) { _ in
+            let n = cluster.extras.filter { $0.state == .connected }.count
+            if n != extrasConnected { extrasConnected = n }
         }
     }
 
     // MARK: - Połączenie i filtry
 
     private var connectionRow: some View {
-        HStack(spacing: 8) {
+        // w wąskim oknie elementy przechodzą do kolejnego wiersza (zamiast być ucięte po prawej)
+        FlowLayout(spacing: 8) {
             Menu(L("Węzły")) {
                 ForEach(DXClusterClient.presets.indices, id: \.self) { index in
                     let preset = DXClusterClient.presets[index]
@@ -71,6 +91,16 @@ struct DXClusterView: View {
             }
             Toggle(L("Łącz automatycznie"), isOn: $cluster.autoConnect)
                 .help(L("Połącz przy starcie programu i ponawiaj po zerwaniu połączenia"))
+            Button {
+                showExtras.toggle()
+            } label: {
+                // krótko: ikona i liczba połączonych - pełna nazwa w podpowiedzi
+                Label("\(extrasConnected)", systemImage: "point.3.connected.trianglepath.dotted")
+            }
+            .popover(isPresented: $showExtras, arrowEdge: .bottom) {
+                ExtraClusterNodes(cluster: cluster, fallbackCall: logbook.myCall).padding(12).frame(width: 840)
+            }
+            .help(L("Do 3 dodatkowych węzłów (np. RBN, inny DXSpider) - ich spoty trafiają do tej samej listy, bez dubli"))
             Toggle(L("Ostatnie spoty po połączeniu"), isOn: $cluster.fetchRecent)
                 .help(L("Po zalogowaniu wysyła sh/dx 30, żeby od razu zobaczyć ostatnie spoty"))
             Text(Lr(cluster.status))
@@ -78,13 +108,14 @@ struct DXClusterView: View {
                 .foregroundStyle(cluster.state == .connected ? Theme.ok : (isErrorStatus(cluster.status) ? .red : .secondary))
                 .lineLimit(1)
                 .truncationMode(.tail)
-            Spacer(minLength: 0)
+                .frame(maxWidth: 320, alignment: .leading)
+                .fixedSize(horizontal: true, vertical: false)
         }
         .controlSize(.small)
     }
 
     private var filterRow: some View {
-        HStack(spacing: 10) {
+        FlowLayout(spacing: 10) {                                // w wąskim oknie - kolejny wiersz zamiast ucięcia
             Picker(L("Pasmo"), selection: $bandFilter) {
                 Text(L("wszystkie")).tag("all")
                 Text(L("moje pasmo")).tag("mine")
@@ -104,7 +135,6 @@ struct DXClusterView: View {
             Toggle(L("Ukryj zrobione na tym paśmie"), isOn: $hideWorked)
             Toggle(L("Ustaw tryb przy strojeniu"), isOn: $setsMode)
                 .help(L("Podwójne kliknięcie ustawia też tryb (CW / SSB / DATA) zgodnie ze spotem"))
-            Spacer()
             Text(L("{1} z {2} spotów", filteredSpots.count, cluster.spots.count))
                 .font(.caption)
                 .foregroundStyle(filteredSpots.count < cluster.spots.count ? Color.orange : .secondary)
@@ -214,9 +244,12 @@ struct DXClusterView: View {
             // Podwójne kliknięcie: dostrój radio do spotu.
             if let spot = spot(for: ids) { tune(spot) }
         }
-        .help(L("Kliknięcie: znak do dziennika · podwójne kliknięcie: dostrój radio · prawy przycisk: więcej"))
+        .help(L("Kliknięcie: znak do dziennika · podwójne kliknięcie albo strzałki ↑↓: dostrój radio · prawy przycisk: więcej"))
         .onChange(of: selection) { ids in
-            if ids.count == 1, let spot = spot(for: ids) { onSelect(spot) }
+            guard ids.count == 1, let spot = spot(for: ids) else { return }
+            onSelect(spot)
+            // strzałki ↑↓ na liście: od razu strojenie (jak w POTA); kliknięcie myszą - tylko znak do dziennika
+            if NSApp.currentEvent?.type == .keyDown { tune(spot) }
         }
     }
 
@@ -462,5 +495,80 @@ struct ScopeSpotOverlay: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
+    }
+}
+
+/// Dodatkowe węzły DX Cluster (popover w zakładce i Konfiguracja → DX Cluster).
+struct ExtraClusterNodes: View {
+    let cluster: DXClusterClient
+    let fallbackCall: String
+    /// W Konfiguracji nagłówek daje sekcja formularza.
+    var showTitle = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if showTitle { Text(L("Dodatkowe węzły")).font(.headline) }
+            Text(L("Spoty ze wszystkich połączonych węzłów są w jednej liście (ten sam znak ±1 kHz w ciągu 10 minut - jeden spot). Komendy i spoty wysłane z programu idą do głównego węzła."))
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(cluster.extras, id: \.slot) { extra in
+                ExtraClusterRow(client: extra, fallbackCall: fallbackCall)
+            }
+        }
+    }
+}
+
+private struct ExtraClusterRow: View {
+    @ObservedObject var client: DXClusterClient
+    let fallbackCall: String
+    @State private var password = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Text("\(client.slot + 1).").font(.callout.bold()).frame(width: 18, alignment: .trailing)
+                Menu(L("Węzły")) {
+                    ForEach(DXClusterClient.presets.indices, id: \.self) { index in
+                        let preset = DXClusterClient.presets[index]
+                        Button("\(preset.name) – \(preset.host):\(preset.port)") {
+                            client.host = preset.host
+                            client.port = preset.port
+                        }
+                    }
+                }
+                .fixedSize()
+                // pola bez etykiet (w formularzu Konfiguracji etykieta zabierała miejsce polu) - opis w podpowiedzi
+                TextField("", text: $client.host, prompt: Text(L("Adres węzła")))
+                    .labelsHidden().textFieldStyle(.roundedBorder).frame(width: 170)
+                    .help(L("Adres węzła"))
+                TextField("", value: $client.port, format: .number.grouping(.never), prompt: Text(L("Port")))
+                    .labelsHidden().textFieldStyle(.roundedBorder).frame(width: 60)
+                    .help(L("Port"))
+                TextField("", text: $client.login, prompt: Text(L("Znak (pusty = Mój znak)")))
+                    .labelsHidden().textFieldStyle(.roundedBorder).frame(width: 130)
+                    .help(L("Znak (pusty = Mój znak)"))
+                SecureField("", text: $password, prompt: Text(client.hasPassword ? L("Hasło – zapisane") : L("Hasło")))
+                    .labelsHidden().textFieldStyle(.roundedBorder).frame(width: 100)
+                    .onSubmit { client.setPassword(password); password = "" }
+                    .help(L("Hasło, jeśli węzeł wymaga - Enter zapisuje w pęku kluczy"))
+                if client.state == .disconnected {
+                    Button(L("Połącz")) { client.connect(fallbackCall: fallbackCall) }
+                        .buttonStyle(.bordered).fixedSize()
+                        .disabled(client.host.isEmpty)
+                } else {
+                    Button(L("Rozłącz")) { client.disconnect() }
+                        .buttonStyle(.bordered).fixedSize()
+                }
+                Toggle(L("Łącz automatycznie"), isOn: $client.autoConnect)
+                    .toggleStyle(.checkbox).fixedSize()
+                    .help(L("Połącz przy starcie programu i ponawiaj po zerwaniu połączenia"))
+            }
+            Text(Lr(client.status))
+                .font(.caption2)
+                .foregroundStyle(client.state == .connected ? Theme.ok : .secondary)
+                .lineLimit(1)
+                .padding(.leading, 24)
+        }
+        .controlSize(.small)
     }
 }

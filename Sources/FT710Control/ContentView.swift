@@ -104,6 +104,7 @@ struct ContentView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
         .background(Theme.background)
         .preferredColorScheme(.dark)
+        .background(MainWindowTagger())                  // okno główne - do zapisanych układów okien
         .frame(minWidth: 1280, minHeight: 760)
         .onChange(of: txArmed) { armed in
             if !armed { releasePTT() }      // wyłączenie odblokowania zawsze kończy nadawanie
@@ -217,6 +218,7 @@ struct ContentView: View {
             panels.txArmed = txArmed
             panels.registered()
             WSJTXBroadcaster.shared.restart()           // UDP jak WSJT-X (GridTracker, JTAlert), jeśli włączone
+            WindowLayouts.shared.restoreLastIfEnabled(openWindow: openWindow)   // Okno → Układy okien
             uploader.attach(logbook)                    // automatyczna wysyłka nowych QSO do serwisów
             cat.startAutoConnect()                      // zapamiętany port radia
             rfScope.startIfEnabled()                    // waterfall domyślnie włączony
@@ -238,9 +240,7 @@ struct ContentView: View {
             if !UserDefaults.standard.bool(forKey: StationProfileView.completedKey) {
                 openWindow(id: "profile")
             }
-            if cluster.autoConnect, cluster.state == .disconnected {
-                cluster.connect(fallbackCall: logbook.myCall)
-            }
+            cluster.autoConnectAll(fallbackCall: logbook.myCall)   // główny i dodatkowe węzły z „Łącz automatycznie”
             share.attach(cat)
             remote.attach(cat: cat, audio: audio, scope: rfScope)
             remote.attachSpots(cluster: cluster, pota: potaHolder.manager)

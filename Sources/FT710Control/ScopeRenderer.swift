@@ -77,6 +77,8 @@ final class ScopeRenderNSView: NSView {
 
     // Widok 3D: historia linii widma (najstarsza pierwsza), rysowanie w tle
     private var history: [[Float]] = []
+    /// Ostatnio widziany licznik wyczyszczeń modelu - wyczyszczenie waterfalla czyści też historię 3D.
+    private var seenClears = 0
     private var rendering = false
     private var lastRender = Date.distantPast
     private let renderQueue = DispatchQueue(label: "ft710.scope.3d", qos: .userInitiated)
@@ -323,6 +325,12 @@ final class ScopeRenderNSView: NSView {
 
     private func showTrace(_ values: [Float], record: Bool = true) {
         lastTrace = values
+        if let frames, frames.clears != seenClears {
+            seenClears = frames.clears
+            history.removeAll()                                  // stare linie nie pasowałyby do nowej osi
+            pendingPeak = []
+            pendingFrames = 0
+        }
         if record, settings != nil, values.count > 1 {
             // historia do widoku 3D (zbierana także w 2D - przełączenie pokazuje od razu pełny obraz)
             // nowa linia co `speed` ramek - jako maksimum z ramek pośrednich (krótkie sygnały nie giną)

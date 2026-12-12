@@ -255,6 +255,9 @@ struct ClusterSettingsForm: View {
                 Toggle(L("Ostatnie spoty po połączeniu"), isOn: $cluster.fetchRecent)
                 Text(L("Po zalogowaniu wysyła sh/dx 30, żeby od razu zobaczyć ostatnie spoty")).font(.caption).foregroundStyle(.secondary)
             }
+            Section(L("Dodatkowe węzły")) {
+                ExtraClusterNodes(cluster: cluster, fallbackCall: UserDefaults.standard.string(forKey: "myCall") ?? "", showTitle: false)
+            }
             Section(L("Filtry spotów")) {
                 Picker(L("Pasmo"), selection: $bandFilter) {
                     Text(L("wszystkie")).tag("all")

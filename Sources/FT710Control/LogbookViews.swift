@@ -635,6 +635,10 @@ struct LogbookWindowView: View {
                 Button(L("Usuń…")) { confirmDelete = true }
                     .disabled(selection.isEmpty)
                     .fixedSize()
+                Button(L("Eksportuj…")) { exportADIF(ids: selection) }
+                    .disabled(selection.isEmpty)
+                    .fixedSize()
+                    .help(L("Zaznaczone łączności do pliku ADIF (zaznaczanie: ⌘-klik, ⇧-klik, ⌘A)"))
                 Divider().frame(height: 16)
                 Button(L("Dodaj QSO…")) { showManualQSO = true }
                     .help(L("Ręczne dodanie łączności - np. z drugiego radia (2 m, 70 cm, 23 cm): pasmo, data UTC, emisja, propagacja, radio i moc"))
@@ -657,8 +661,12 @@ struct LogbookWindowView: View {
                     .fixedSize()
                 Menu(L("Plik i kopie")) {
                     Button(L("Importuj ADIF…")) { importADIF() }
-                    Button(selection.isEmpty ? L("Eksportuj ADIF…") : L("Eksportuj zaznaczone…")) { exportADIF() }
+                    Button(L("Eksportuj cały dziennik…")) { exportADIF(store.qsos) }
                         .disabled(store.qsos.isEmpty)
+                    Button(L("Eksportuj zaznaczone ({1})…", selection.count)) { exportADIF(ids: selection) }
+                        .disabled(selection.isEmpty)
+                    Button(L("Eksportuj widoczne wg filtra ({1})…", filtered.count)) { exportADIF(filtered) }
+                        .disabled(filtered.isEmpty || filtered.count == store.qsos.count)
                     Divider()
                     Toggle(L("Kopia w iCloud"), isOn: $store.iCloudBackupEnabled)
                     Button(L("Zrób kopię teraz")) { store.backupToICloud() }
@@ -724,6 +732,8 @@ struct LogbookWindowView: View {
                 .disabled(ids.isEmpty || !qrz.canLookup)
             Button(L("Wyślij SPOT…")) { prepareSpot(ids) }
                 .disabled(spotCommand(ids) == nil)
+            Button(ids.count > 1 ? L("Eksportuj {1} QSO do ADIF…", ids.count) : L("Eksportuj do ADIF…")) { exportADIF(ids: ids) }
+                .disabled(ids.isEmpty)
             Divider()
             Button(L("Usuń…")) {
                 selection = ids
@@ -778,11 +788,22 @@ struct LogbookWindowView: View {
         }
     }
 
-    private func exportADIF() {
-        let chosen = selection.isEmpty ? store.qsos : store.qsos.filter { selection.contains($0.id) }
+    /// Zaznaczone wiersze (menu pod prawym przyciskiem, przycisk „Eksportuj…”) - w kolejności dziennika.
+    private func exportADIF(ids: Set<QSO.ID>) {
+        exportADIF(store.qsos.filter { ids.contains($0.id) })
+    }
+
+    /// Eksport do ADIF: cały dziennik, zaznaczone albo widoczne wg filtra. Nazwa pliku z datą i liczbą QSO
+    /// (jedna łączność - znak stacji).
+    private func exportADIF(_ chosen: [QSO]) {
+        guard !chosen.isEmpty else { return }
         let panel = NSSavePanel()
         let stamp = ISO8601DateFormatter().string(from: Date()).prefix(10)
-        panel.nameFieldStringValue = L("dziennik-{1}.adi", stamp)
+        panel.nameFieldStringValue = chosen.count == store.qsos.count
+            ? L("dziennik-{1}.adi", stamp)
+            : (chosen.count == 1 ? "\(chosen[0].call.replacingOccurrences(of: "/", with: "-"))-\(stamp).adi"
+                                 : L("dziennik-{1}-{2}-QSO.adi", stamp, chosen.count))
+        panel.message = L("Eksport {1} QSO do pliku ADIF", chosen.count)
         panel.allowedContentTypes = [UTType(filenameExtension: "adi")].compactMap { $0 }
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {

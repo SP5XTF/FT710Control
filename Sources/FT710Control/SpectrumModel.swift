@@ -14,6 +14,8 @@ final class SpectrumFrames: ObservableObject {
     fileprivate(set) var rowCount = 240
     /// Zwiększany przy wyczyszczeniu albo przesunięciu zakresu - peak hold zaczyna od nowa.
     fileprivate(set) var generation = 0
+    /// Licznik wyczyszczeń (zmiana spanu, przycisk) - widok 3D czyści wtedy swoją historię.
+    fileprivate(set) var clears = 0
     /// Zakres poziomów linii widma (dB od „tła” do góry) - do skali dB.
     fileprivate(set) var rangeDB: Float = 70
 }
@@ -91,6 +93,10 @@ final class SpectrumModel: ObservableObject {
         }
     }
 
+    private func normalize(_ value: Float) -> Float {
+        min(max((value - effectiveFloor) / max(rangeDB, 1), 0), 1)
+    }
+
     func clear() {
         for i in levels.indices { levels[i] = 0 }
         let black = lookup[0]
@@ -101,6 +107,7 @@ final class SpectrumModel: ObservableObject {
         rowPeak = []
         frames.rowTimes = []
         frames.generation += 1
+        frames.clears += 1
         frames.waterfall = makeImage()
     }
 
@@ -171,8 +178,11 @@ final class SpectrumModel: ObservableObject {
 
         newestRow = (newestRow - 1 + rows) % rows
         let base = newestRow * columns
+        // ustawienia (@Published) odczytane raz na wiersz - wcześniej dla każdego piksela (kilka odczytów
+        // na piksel przy ~28 ramkach/s z FT-710), co niepotrzebnie obciążało główny wątek (poprawka z QSO Studio)
+        let floor = effectiveFloor, range = max(rangeDB, 1)
         for c in 0..<columns {
-            let level = UInt8(normalize(rowPeak[c]) * 255)
+            let level = UInt8(min(max((rowPeak[c] - floor) / range, 0), 1) * 255)
             levels[base + c] = level
             pixels[base + c] = lookup[Int(level)]           // tylko nowa linia (640 pikseli)
         }
@@ -197,10 +207,6 @@ final class SpectrumModel: ObservableObject {
 
     /// Tło użyte do rysowania: w trybie Auto liczone na bieżąco, w ręcznym - z suwaka.
     private var effectiveFloor: Float { autoFloor ? trackedFloor : floorDB }
-
-    private func normalize(_ value: Float) -> Float {
-        min(max((value - effectiveFloor) / max(rangeDB, 1), 0), 1)
-    }
 
     private func makeImage() -> CGImage? {
         // Najnowszy wiersz na górze; kolory z tablicy palety.
