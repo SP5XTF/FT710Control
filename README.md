@@ -12,6 +12,25 @@ from an iPhone or iPad browser.
 Documentation: **[Wiki](https://github.com/sp5xtf/FT710Control/wiki)** (the in-app help, English and Polish).
 Polish version below – [wersja polska](#po-polsku).
 
+
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 05 00" src="https://github.com/user-attachments/assets/3b3eb914-02ce-41b8-9f7b-5607347f241e" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 03 24" src="https://github.com/user-attachments/assets/10b7d808-04a0-488d-bdd0-8e6720e51f36" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 03 18" src="https://github.com/user-attachments/assets/8988dca3-e13c-416c-9308-dbffb58059f8" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 03 05" src="https://github.com/user-attachments/assets/34c97ca4-3436-4525-8023-0c1faddcc12a" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 02 49" src="https://github.com/user-attachments/assets/d7fc6051-f84d-4ae5-9039-77975de3575b" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 00 31" src="https://github.com/user-attachments/assets/6d512e59-e731-409d-8c05-54710854cb29" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 18 59 57" src="https://github.com/user-attachments/assets/29b7176a-e6d6-4bcc-a8f5-7290c052a42b" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 06 21" src="https://github.com/user-attachments/assets/af325795-f8d3-4d45-9e3f-2e4e52abebb4" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 05 54" src="https://github.com/user-attachments/assets/6d85c8af-c9fe-4c1a-ad7f-3816b4a7881b" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 05 38" src="https://github.com/user-attachments/assets/b1ebc9d2-9b4a-46ad-85e8-e4e6f35d0f13" />
+<img width="621" height="671" alt="Zrzut ekranu 2026-10-30 o 19 10 28" src="https://github.com/user-attachments/assets/3211982e-0cd6-4ba8-97d3-d564f7692deb" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 09 18" src="https://github.com/user-attachments/assets/5666d3fb-fb16-4806-bda9-4e9fdf933a16" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 07 51" src="https://github.com/user-attachments/assets/65813009-bb0b-4af2-b0fd-641add9c9f92" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 07 17" src="https://github.com/user-attachments/assets/53a27090-705e-4c0f-b545-6531d66a3471" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 06 49" src="https://github.com/user-attachments/assets/1a3ab00d-cb62-4566-96ac-147819e1db8e" />
+<img width="1920" height="1200" alt="Zrzut ekranu 2026-10-30 o 19 06 35" src="https://github.com/user-attachments/assets/7b8640c1-5546-4dd8-bd30-c4e9a4f4c2be" />
+
+
 ## Features
 
 - **Rig control (CAT over USB)**: VFO A/B, split, modes, filters (width, shift, notch, contour), NB/NR/DNF,
