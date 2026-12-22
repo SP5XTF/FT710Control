@@ -1499,8 +1499,8 @@ Dekoder FT8/FT4: **ft8_lib** (Kārlis Goba YL3JG, licencja MIT; zawiera KISS FFT
 
 Mapy: Apple MapKit. Dane stacji: QRZ.com (interfejs XML, wymaga konta).
 
-**Wersja beta, aktualizacje, licencja**
-• Program jest w publicznej wersji beta: https://github.com/sp5xtf/FT710Control – tam nowe wersje (Releases) i zgłaszanie błędów (Issues).
+**Strona programu, aktualizacje, licencja**
+• Strona programu: https://github.com/sp5xtf/FT710Control – tam nowe wersje (Releases) i zgłaszanie błędów (Issues).
 • **Aktualizacje:** program sprawdza nowe wersje na GitHub przy starcie i raz na dobę; gdy jest nowsza, na pasku stanu pojawia się pomarańczowy przycisk „Nowa wersja …”. Ręcznie: menu FT710Control → **Sprawdź aktualizacje…**.
 • **Licencja:** GNU GPL v3.0 – program wolny i otwarty; składniki zewnętrzne i ich licencje – plik THIRD_PARTY_NOTICES.md.
 
@@ -1518,8 +1518,8 @@ FT8/FT4 decoder: **ft8_lib** (Kārlis Goba YL3JG, MIT licence; includes KISS FFT
 
 Maps: Apple MapKit. Station data: QRZ.com (XML interface, account required).
 
-**Beta, updates, licence**
-• The program is in public beta: https://github.com/sp5xtf/FT710Control – new versions (Releases) and bug reports (Issues).
+**Project page, updates, licence**
+• Project page: https://github.com/sp5xtf/FT710Control – new versions (Releases) and bug reports (Issues).
 • **Updates:** the program checks GitHub for new versions at start-up and once a day; when there is a newer one, an orange “New version …” button appears in the status bar. Manually: menu FT710Control → **Check for updates…**.
 • **Licence:** GNU GPL v3.0 – free and open software; third-party components and their licences – the THIRD_PARTY_NOTICES.md file.
 

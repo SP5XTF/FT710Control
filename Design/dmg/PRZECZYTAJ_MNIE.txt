@@ -1,5 +1,5 @@
-FT-710 Control - wersja beta @VERSION@ (zbudowana @DATE@, @ARCH@)
-=====================================================================
+FT-710 Control @VERSION@ (zbudowana @DATE@, @ARCH@)
+========================================================
 
 Program do sterowania radiem Yaesu FT-710 z komputera Mac: CAT, dźwięk USB, skop RF
 i waterfall, FT8/FT4 (odbiór, nadawanie, PSKReporter), dziennik łączności (QRZ, LoTW, eQSL,
@@ -8,8 +8,8 @@ i mapą łączności 3D, zawody (osobny log, Cabrillo), DX Cluster, POTA, alerty
 filtry audio (redukcja szumu, ANF, NB, APF, korektor), propagacja, praca zdalna z przeglądarki
 (iPhone, iPad).
 
-To WERSJA BETA (publiczna) - może zawierać błędy. Nadawanie (FT8, CW, RTTY, SSTV) testuj najpierw
-na sztucznym obciążeniu i z małą mocą.
+Nadawanie (FT8, CW, RTTY, SSTV) testuj najpierw na sztucznym obciążeniu i z małą mocą.
+Błędy zgłaszaj na https://github.com/sp5xtf/FT710Control/issues
 
 
 1. WYMAGANIA

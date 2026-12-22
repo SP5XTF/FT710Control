@@ -63,6 +63,7 @@ final class UpdateChecker: ObservableObject {
         }
         let releases = list.compactMap { item -> Release? in
             guard (item["draft"] as? Bool) != true, let tag = item["tag_name"] as? String,
+                  !Self.ignoredTags.contains(Self.clean(tag)),
                   let page = (item["html_url"] as? String).flatMap(URL.init(string:)) else { return nil }
             return Release(version: Self.clean(tag), url: page)
         }
@@ -74,6 +75,9 @@ final class UpdateChecker: ObservableObject {
         available = nil
         return L("Masz najnowszą wersję ({1}).", ADIF.programVersion)
     }
+
+    /// Stare wydania z błędnym numerem (v9.0.4-beta zamiast 0.9.4-beta) - wyglądałyby na nowsze od 1.x.
+    static let ignoredTags: Set<String> = ["9.0.4-beta"]
 
     /// „v0.9.1-beta” → „0.9.1-beta”.
     static func clean(_ tag: String) -> String {

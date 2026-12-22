@@ -1,8 +1,8 @@
 #!/bin/bash
-# Buduje obraz .dmg wersji beta: aplikacja + skrót do folderu Aplikacje + instrukcje dla użytkowników
+# Buduje obraz .dmg: aplikacja + skrót do folderu Aplikacje + instrukcje dla użytkowników
 # (PL i EN: wymagania, instalacja, pierwsze uruchomienie, ustawienia radia, dodatkowe pliki) + licencje.
 #
-# Użycie:   ./make_dmg.sh                -> dist/FT710Control-<wersja>.dmg (np. FT710Control-0.9.0-beta.dmg)
+# Użycie:   ./make_dmg.sh                -> dist/FT710Control-<wersja>.dmg (np. FT710Control-1.0.1.dmg)
 #           ./make_dmg.sh --universal    -> wersja dla Maców Apple Silicon i Intel (wymaga pełnego Xcode)
 #           ./make_dmg.sh --no-build     -> bez ponownej kompilacji (z istniejącego build/FT710Control.app)
 #           ./make_dmg.sh --no-ftdi      -> świadomie BEZ bibliotek FTDI (skop nie zadziała bez ręcznej instalacji)

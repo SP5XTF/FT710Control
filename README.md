@@ -4,8 +4,7 @@
 logbook with QSL confirmations and awards, DX Cluster, POTA, contests, CW/RTTY/SSTV and remote operation
 from an iPhone or iPad browser.
 
-> **Public beta.** The program is in active development and may contain bugs. Test transmitting into a
-> dummy load with low power first, and please report problems in
+> **Version 1.0.** Test transmitting into a dummy load with low power first, and please report problems in
 > [Issues](https://github.com/sp5xtf/FT710Control/issues). The program checks for new versions itself
 > (menu **FT710Control → Check for updates…**).
 
@@ -36,23 +35,34 @@ Polish version below – [wersja polska](#po-polsku).
 - **Rig control (CAT over USB)**: VFO A/B, split, modes, filters (width, shift, notch, contour), NB/NR/DNF,
   AGC, ATT/IPO, power, MIC/PROC/AMC, tuner, radio memory messages, S/PO/SWR/COMP/ALC meters.
 - **RF scope and waterfall** (FT4222 USB link): click to tune, DX Cluster and POTA call signs on the scope,
-  Turbo/Inferno and other palettes, palette-coloured fill, peak hold, dB scale, time stamps, IARU R1 band
-  plan strip, 3D view.
+  Turbo/Inferno and other palettes, a **Yaesu style** (as on the FT-710 screen), palette-coloured fill, peak
+  hold, dB scale, time stamps, IARU R1 band plan strip, 3D view with a 2D/3D switch on the scope bar, and a
+  draggable line between the spectrum and the waterfall.
 - **FT8/FT4**: decoding and transmitting, auto-sequencing, caller choice (strongest / farthest…), call
-  limit, **Fox/Hound (DXpedition) mode** including combined Fox messages, PSKReporter.
+  limit, **Fox/Hound (DXpedition) mode** including combined Fox messages, **Tune** with an **ALC meter**,
+  late start within your cycle (as in WSJT-X), PSKReporter, and **GridTracker / JTAlert** support (UDP in the
+  WSJT-X format: decodes, logged QSOs, double-click to call).
 - **Logbook**: filters and sorting, statistics, 3D QSO map, **manual QSO entry** (e.g. a second radio on 2 m / 70 cm /
   23 cm, with propagation mode and satellite), QRZ.com / **HamQTH** lookups, uploads to LoTW,
-  eQSL, QRZ Logbook, Club Log, HRDLog, Cloudlog, confirmation downloads, ADIF import/export, iCloud backup.
+  eQSL, QRZ Logbook, Club Log, HRDLog, Cloudlog, confirmation downloads, ADIF import/export (whole log,
+  selected or filtered QSOs), iCloud backup. The QSO form shows the station's flag, distance, bearing, local
+  time and earlier QSOs, and the list below narrows to the call being typed.
 - **Awards**: DXCC, WAZ, WPX, VUCC, POTA, IOTA, SOTA, WWFF, PGA.
-- **DX Cluster, POTA spots, alerts** (someone calling you, new DXCC…), propagation maps.
+- **DX Cluster** (arrow keys tune the radio, up to 3 extra nodes such as RBN in one list without duplicates),
+  **POTA spots** with band tiles, **alerts** (someone calling you, new DXCC…), propagation maps.
 - **Contests** with a separate log, scoring, dupes on the scope and Cabrillo export (CQ WW, CQ WPX, SP DX
-  and others).
-- **CW, RTTY, SSTV and PSK31/PSK63** decoders and transmitters, each with a logging panel.
+  and others), plus the weekly CW mini-contests **CWT, SST, MST and TTC** with call history.
+- **CW, RTTY, SSTV and PSK31/PSK63** decoders and transmitters, each with a logging panel; CW sidetone on the
+  Mac.
 - **Listening filter** on the Mac: steep band-pass (SSB, CW 500/200/100 Hz, data) with draggable edges and
   manual notches, shown on the audio spectrum and on the RF scope.
 - **Configuration window** (⌘,): every setting in one place, with a description of each section.
+- **Windows your way**: any tab under the scope (DX Cluster, FT8, CW, POTA, propagation…) can open in its own
+  window, e.g. on a second display; windows can be grouped as tabs, and **window layouts** are saved and
+  switched with ⌥⌘1…9.
 - **Antenna SWR sweep** across a band (low-power carriers, SWR curve, saved and compared measurements) and a
-  **"Who hears me" map** from PSKReporter with the night side and the day/night line (grayline).
+  **"Who hears me" map** from PSKReporter and the **Reverse Beacon Network** (live) with the night side and the
+  day/night line (grayline).
 - **Audio**: noise reduction (incl. AI), ANF, NB, APF, 8-band receive equalizer, **12-band transmit
   equalizer** for the Mac microphone.
 - **Remote operation from a browser** (iPhone, iPad, any computer): audio both ways, PTT, scope, VFO,
@@ -74,7 +84,7 @@ Polish version below – [wersja polska](#po-polsku).
 
 1. Download the latest `FT710Control-….dmg` from [Releases](https://github.com/sp5xtf/FT710Control/releases).
 2. Open it and drag **FT710Control** to **Applications**.
-3. **First launch** – the beta is not yet signed with an Apple Developer ID, so macOS blocks it once:
+3. **First launch** – the program is not yet signed with an Apple Developer ID, so macOS blocks it once:
    - **macOS 15 Sequoia and later:** open the program, click *Done*, then **System Settings → Privacy &
      Security**, scroll to *Security* and click **Open Anyway** next to FT710Control.
    - **macOS 13–14:** right-click FT710Control → **Open** → **Open**.
@@ -123,11 +133,14 @@ affiliated with Yaesu.
 ## Po polsku
 
 **FT-710 Control** – program stacyjny dla Yaesu FT-710 na macOS: sterowanie radiem, skop RF i waterfall,
-FT8/FT4 (z trybem Fox/Hound), dziennik z potwierdzeniami QSL i dyplomami, DX Cluster, POTA, zawody,
-CW/RTTY/SSTV/PSK31, pomiar SWR anteny, mapa „kto mnie słyszy” oraz praca zdalna z przeglądarki iPhone'a lub iPada (Tailscale albo tunel Cloudflare).
-Interfejs po polsku i angielsku.
+FT8/FT4 (z trybem Fox/Hound, Tune i wskaźnikiem ALC), dziennik z potwierdzeniami QSL i dyplomami, DX Cluster
+(z dodatkowymi węzłami, np. RBN), POTA, zawody (także cotygodniowe CWT, SST, MST i TTC), CW/RTTY/SSTV/PSK31,
+pomiar SWR anteny, mapa „kto mnie słyszy” (PSKReporter i RBN) oraz praca zdalna z przeglądarki iPhone'a lub
+iPada (Tailscale albo tunel Cloudflare). Współpraca z GridTrackerem i JTAlert (UDP jak WSJT-X), zakładki w
+osobnych oknach, karty okien i zapisywane układy okien (⌥⌘1…9), styl skopu Yaesu, eksport ADIF zaznaczonych
+łączności. Interfejs po polsku i angielsku.
 
-**Wersja beta** – nadawanie najpierw na sztuczne obciążenie i z małą mocą; błędy proszę zgłaszać w
+**Wersja 1.0** – nadawanie najpierw na sztuczne obciążenie i z małą mocą; błędy proszę zgłaszać w
 [Issues](https://github.com/sp5xtf/FT710Control/issues). Program sam sprawdza nowe wersje.
 
 **Instalacja:** pobierz `FT710Control-….dmg` z [Releases](https://github.com/sp5xtf/FT710Control/releases),

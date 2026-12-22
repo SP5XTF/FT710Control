@@ -111,7 +111,7 @@ def main():
 (including Fox/Hound), logbook with QSL confirmations and awards, DX Cluster, POTA, contests, CW/RTTY/SSTV and
 remote operation from an iPhone or iPad browser.
 
-> **Public beta {ver}.** Download: [Releases]({REPO}/releases) · Bug reports: [Issues]({REPO}/issues) ·
+> **Version {ver}.** Download: [Releases]({REPO}/releases) · Bug reports: [Issues]({REPO}/issues) ·
 > Requirements: macOS 13 or later, Apple Silicon, Yaesu FT-710 over USB.
 
 This documentation is the program's built-in help (menu **Help → FT-710 Control Help**, ⌘?), in English and Polish.

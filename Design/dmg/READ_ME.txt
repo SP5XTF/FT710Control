@@ -1,5 +1,5 @@
-FT-710 Control - beta @VERSION@ (built @DATE@, @ARCH@)
-=============================================================
+FT-710 Control @VERSION@ (built @DATE@, @ARCH@)
+======================================================
 
 A Mac program for controlling the Yaesu FT-710: CAT, USB audio, RF scope and waterfall,
 FT8/FT4 (receive, transmit, PSKReporter), logbook (QRZ, LoTW, eQSL, Club Log and others)
@@ -8,8 +8,8 @@ contests (separate log, Cabrillo), DX Cluster, POTA, alerts, SSTV, CW, RTTY, aud
 (noise reduction, ANF, NB, APF, equaliser), propagation, remote operation from a browser
 (iPhone, iPad).
 
-This is a (public) BETA - it may contain bugs. Test transmitting (FT8, CW, RTTY, SSTV) into
-a dummy load with low power first.
+Test transmitting (FT8, CW, RTTY, SSTV) into a dummy load with low power first.
+Report problems at https://github.com/sp5xtf/FT710Control/issues
 
 
 1. REQUIREMENTS
