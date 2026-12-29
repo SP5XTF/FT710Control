@@ -153,9 +153,6 @@ final class DXClusterClient: ObservableObject {
         }
     }
 
-    /// Ile węzłów jest połączonych (główny + dodatkowe).
-    var connectedCount: Int { ([self] + extras).filter { $0.state == .connected }.count }
-
     // MARK: - Połączenie
 
     /// `fallbackCall`: znak z dziennika, gdy pole logowania jest puste.

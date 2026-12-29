@@ -26,14 +26,6 @@ struct DXClusterView: View {
     @State private var extrasConnected = 0
     private let extrasTimer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
 
-    private static let timeFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone(identifier: "UTC")
-        f.dateFormat = "HH:mm"
-        return f
-    }()
-
     /// Najwęższa lista spotów (przy węższym oknie, np. odpiętym - suwak poziomy zamiast ściskania przycisków).
     private static let listMinWidth: CGFloat = 640
     private static let minWidth: CGFloat = listMinWidth + 10 + 360

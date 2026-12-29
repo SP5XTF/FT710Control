@@ -25,7 +25,7 @@ final class ContestManager: ObservableObject {
     }
     /// Klucze dubli zrobionych łączności (znak|pasmo albo znak|pasmo|emisja) - do skopu.
     @Published private(set) var workedKeys: Set<String> = []
-    @Published var call = "" { didSet { callChanged(oldValue) } }
+    @Published var call = "" { didSet { callChanged() } }
     @Published var rstRcvd = "599"
     @Published var exchange = "" { didSet { if exchange != oldValue { evaluate() } } }
     /// Imię odebrane (CWT, SST, MST).
@@ -332,7 +332,7 @@ final class ContestManager: ObservableObject {
 
     // MARK: - Wpisywanie
 
-    private func callChanged(_ old: String) {
+    private func callChanged() {
         let cleaned = call.uppercased().filter { !$0.isWhitespace }
         if cleaned != call { call = cleaned; return }
         dupeConfirmed = false

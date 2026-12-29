@@ -191,7 +191,6 @@ final class QSLDownloader: ObservableObject {
     @Published var autoDownload: Bool = UserDefaults.standard.object(forKey: "qsl.auto") as? Bool ?? true {
         didSet { UserDefaults.standard.set(autoDownload, forKey: "qsl.auto") }
     }
-    @Published private(set) var lastAutoCheck: Date?
     private var autoTimer: Timer?
     private static let autoInterval: TimeInterval = 24 * 3600
 
@@ -211,7 +210,6 @@ final class QSLDownloader: ObservableObject {
     /// Serwisy, których ostatnie pobranie było ponad dobę temu (albo nigdy) - po kolei, tylko nowe potwierdzenia.
     func autoCheck() async {
         guard autoDownload, busy == nil, !importing else { return }
-        lastAutoCheck = Date()
         var total = 0
         var entities: [String] = []
         var sources: [String] = []

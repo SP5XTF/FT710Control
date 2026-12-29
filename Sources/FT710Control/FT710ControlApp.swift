@@ -5,6 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var signalSources: [DispatchSourceSignal] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        EventLog.shared.start(version: ADIF.programVersion)
         // Ikona w Docku przy uruchamianiu z Xcode / swift run. W aplikacji .app ikonę daje Info.plist
         // (AppIcon.icns), a pakietu zasobów SwiftPM tam nie ma - Bundle.module zakończyłby program awarią.
         if Bundle.main.bundleURL.pathExtension != "app",
@@ -28,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         LogbookStore.active?.flushSave()
         WindowLayouts.shared.saveLast()                        // układ okien - do przywrócenia przy starcie
         CloudflareTunnel.shared.terminateForQuit()             // tunel nie może działać dalej bez programu
+        EventLog.shared.finish()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -74,7 +76,7 @@ struct FT710ControlApp: App {
         .commands {
             HelpCommands()                             // menu Pomoc: „Pomoc FT-710 Control” (⌘?)
             UpdateCommands()                           // menu programu: „Sprawdź aktualizacje…”
-            SettingsCommands()                         // Plik: kopia ustawień; Pomoc: raport diagnostyczny
+            SettingsCommands()                         // Plik: kopia ustawień; Pomoc: log dla autora
             LayoutCommands()                           // Widok: zwiń / rozwiń dolny panel (⌥⌘B)
             ToolsCommands()                            // Okno: pomiar SWR anteny (⌥⌘S)
             ProfileCommands()                          // menu aplikacji: „Profil stacji…” (⇧⌘,)
@@ -127,6 +129,12 @@ struct FT710ControlApp: App {
         }
         .defaultSize(width: 760, height: 520)
 
+        Window(L("Wyślij log do autora"), id: "testerlog") {
+            TesterLogView()
+                .tabbableWindow(L("Wyślij log do autora"), id: "testerlog")
+        }
+        .defaultSize(width: 780, height: 680)
+
         Window(L("Profil stacji"), id: "profile") {
             StationProfileView()
                 .environmentObject(logbook)
@@ -136,7 +144,7 @@ struct FT710ControlApp: App {
         .windowResizability(.contentSize)
     }
 
-    /// Ustawienia (pamięci M1–M6, hasło stacji, znak, opisy komunikatów…) zapisane pod starą nazwą
+    /// Ustawienia (hasło stacji, znak, opisy komunikatów…) zapisane pod starą nazwą
     /// programu (FT710Console) przenosimy jednorazowo do nowej domeny ustawień.
     private static func migrateLegacySettings() {
         let defaults = UserDefaults.standard

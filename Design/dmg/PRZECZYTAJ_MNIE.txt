@@ -91,20 +91,20 @@ e) WSJT-X / JTDX (opcjonalnie):
 
 6. CO NOWEGO W TEJ WERSJI - warto sprawdzić
 -------------------------------------------
-- Odsłuch przy nadawaniu: filtry (AI, redukcja szumu, wyrównanie głośności) są zamrożone, gdy radio
-  nadaje z dowolnego źródła; po nadawaniu dźwięk wraca płynnie, bez głośnego szumu w słuchawkach.
-- Menu w języku programu: systemowe pozycje menu (File, Edit, Window…) w języku macOS albo w języku
-  wybranym w programie (po ponownym uruchomieniu); pozycje programu zmieniają się od razu.
-- Komunikat o bibliotece skopu nie jest już ucięty (pełna treść po najechaniu myszą).
-- Konfiguracja: działy DX Cluster, FT8/FT4 i CW - kluczowanie; CAT Share: programy nie przerywają
-  sobie nadawania.
-- Wcześniej (0.9.6): skop RF bez instalowania, okno Konfiguracja, filtr odsłuchu z wycięciami.
+- Log dla autora: Pomoc -> Wyślij log do autora… - opis problemu, stan programu, ostatnie zdarzenia
+  i skrót ostatniej awarii w jednym pliku, bez haseł. Działa także po awarii i ponownym uruchomieniu.
+- Zakładki w osobnych oknach, karty okien i zapisane układy okien (Okno -> Układy okien).
+- FT8/FT4: Tune ze wskaźnikiem ALC, spóźniony start jak w WSJT-X, współpraca z GridTracker i JTAlert.
+- Skop: styl Yaesu, przełącznik 2D/3D na pasku, przesuwana granica widma i waterfalla.
+- Dziennik: nowy formularz łączności, eksport ADIF zaznaczonych albo przefiltrowanych łączności.
+- DX Cluster: strojenie strzałkami, do 3 dodatkowych węzłów (np. RBN); POTA: kafelki pasm.
+- Zawody CWT, SST, MST i TTC; „Kto mnie słyszy” także z RBN; podsłuch kluczowania CW w Macu.
 
 7. ZGŁASZANIE BŁĘDÓW
 --------------------
 Przyślij: wersję programu (@VERSION@), wersję macOS, model Maca, opis (co robiłeś, co się
-stało, czego się spodziewałeś) i zrzut ekranu. Najprościej: menu Pomoc -> Zapisz raport
-diagnostyczny… (jeden plik, bez haseł); przy problemach z radiem także okno Pomoc -> Dziennik CAT.
+stało, czego się spodziewałeś) i zrzut ekranu. Najprościej: menu Pomoc -> Wyślij log
+do autora… (jeden plik, bez haseł; program sam niczego nie wysyła).
 Pomoc w programie: menu Pomoc (Cmd-?).
 Zgłoszenia i nowe wersje: https://github.com/sp5xtf/FT710Control (Issues, Releases).
 Program sam sprawdza nowe wersje (menu FT710Control -> Sprawdź aktualizacje…).

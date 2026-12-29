@@ -383,6 +383,7 @@ final class CATShareServer: ObservableObject {
     ].joined(separator: "\n") + "\n"
 
     private func appendLog(_ line: String) {
+        EventLog.shared.add("CAT SHARE", line)
         let time = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium)
         log.append("\(time)  \(line)")
         if log.count > 30 { log.removeFirst(log.count - 30) }

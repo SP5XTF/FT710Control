@@ -198,6 +198,7 @@ final class RFScopeController: ObservableObject {
     }
 
     private func appendLog(_ line: String) {
+        EventLog.shared.add("SKOP", line)
         let time = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium)
         log.append("\(time)  \(line)")
         if log.count > 20 { log.removeFirst(log.count - 20) }
@@ -237,7 +238,7 @@ struct RFScopeView: View {
     @State private var lastPanInput = Date.distantPast
     @State private var wheelAccumulator: CGFloat = 0
     @State private var showLog = false
-    /// Wygląd skopu z zakładki EKRAN (zmiany rzadkie - panel przerysowuje się tylko wtedy).
+    /// Wygląd skopu z Konfiguracji (zmiany rzadkie - panel przerysowuje się tylko wtedy).
     @ObservedObject private var look = DisplaySettings.shared
 
     /// Wysokość obszaru linii widma - udział wysokości z ustawień ekranu.
@@ -312,7 +313,7 @@ struct RFScopeView: View {
                                       set: { model.rangeDB = 120 - $0 }),
                        in: 20...100).frame(width: 80)
             }
-            // Prędkość wspólna z zakładką EKRAN (waterfall 2D i widok 3D), zapamiętywana.
+            // Prędkość wspólna z Konfiguracją (waterfall 2D i widok 3D), zapamiętywana.
             Picker("Waterfall", selection: $look.speed) {
                 ForEach(DisplaySettings.speeds.indices, id: \.self) { index in
                     let option = DisplaySettings.speeds[index]

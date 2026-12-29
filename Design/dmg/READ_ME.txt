@@ -90,21 +90,20 @@ e) WSJT-X / JTDX (optional):
 
 6. WHAT'S NEW IN THIS VERSION - worth checking
 ----------------------------------------------
-- Monitoring while transmitting: the filters (AI, noise reduction, level evening) are frozen while
-  the radio transmits from any source; after transmitting the audio returns smoothly, with no loud
-  noise burst in the headphones.
-- Menus in the program's language: the system menus (File, Edit, Window…) follow the macOS language
-  or the language chosen in the program (after a restart); the program's own items change at once.
-- The scope library message is no longer cut off (full text on hover).
-- Configuration: DX Cluster, FT8/FT4 and CW keying sections; CAT Share: programs no longer cut each
-  other's transmissions.
-- Earlier (0.9.6): RF scope with nothing to install, the Configuration window, listening filter.
+- Log for the author: Help -> Send log to the author… - the problem description, program state, recent
+  events and a summary of the last crash in one file, no passwords. Works after a crash and restart too.
+- Tabs in separate windows, window tabs and saved window layouts (Window -> Window layouts).
+- FT8/FT4: Tune with an ALC meter, late start as in WSJT-X, works with GridTracker and JTAlert.
+- Scope: Yaesu style, 2D/3D switch on the bar, draggable line between spectrum and waterfall.
+- Logbook: new QSO form, ADIF export of selected or filtered QSOs.
+- DX Cluster: tuning with the arrow keys, up to 3 extra nodes (e.g. RBN); POTA: band tiles.
+- CWT, SST, MST and TTC contests; "Who hears me" also from RBN; CW keying sidetone in the Mac.
 
 7. REPORTING BUGS
 -----------------
 Send: the program version (@VERSION@), macOS version, Mac model, a description (what you did,
-what happened, what you expected) and a screenshot. Easiest: menu Help -> Save diagnostic
-report… (one file, no passwords); for radio problems also the Help -> CAT log window.
+what happened, what you expected) and a screenshot. Easiest: menu Help -> Send log to the
+author… (one file, no passwords; the program sends nothing by itself).
 In-app help: Help menu (Cmd-?).
 Bug reports and new versions: https://github.com/sp5xtf/FT710Control (Issues, Releases).
 The program checks for new versions itself (menu FT710Control -> Check for updates…).

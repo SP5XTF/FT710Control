@@ -21,23 +21,8 @@ struct Band: Identifiable {
     ]
 }
 
-struct RadioMode: Identifiable {
-    let label: String
-    let code: String
-    var id: String { code }
-
-    // Kody trybów wg dokumentacji CAT (komenda MD) - zweryfikuj z instrukcją CAT FT-710.
-    static let selectable: [RadioMode] = [
-        RadioMode(label: "LSB", code: "1"),
-        RadioMode(label: "USB", code: "2"),
-        RadioMode(label: "CW-U", code: "3"),
-        RadioMode(label: "CW-L", code: "7"),
-        RadioMode(label: "AM", code: "5"),
-        RadioMode(label: "FM", code: "4"),
-        RadioMode(label: "DATA-L", code: "8"),
-        RadioMode(label: "DATA-U", code: "C")
-    ]
-
+enum RadioMode {
+    /// Kody trybów w odpowiedzi MD radia.
     static let names: [String: String] = [
         "1": "LSB", "2": "USB", "3": "CW-U", "4": "FM", "5": "AM", "6": "RTTY-L",
         "7": "CW-L", "8": "DATA-L", "9": "RTTY-U", "A": "DATA-FM", "B": "FM-N",
@@ -62,7 +47,9 @@ final class CATClient: ObservableObject {
     private static let savedBaudKey = "catBaud"
 
     @Published private(set) var isConnected = false
-    @Published private(set) var status = L("Rozłączony")
+    @Published private(set) var status = L("Rozłączony") {
+        didSet { if status != oldValue { EventLog.shared.add("CAT", "status: \(status)") } }
+    }
     @Published private(set) var freqA = 0
     @Published private(set) var freqB = 0
     /// Tryb PRACY - aktywnego VFO (używany w całym programie: przyciski, dziennik, pasma, RTTY, CW…).
@@ -88,7 +75,7 @@ final class CATClient: ObservableObject {
     private var lastLocalChange: [RadioControl: Date] = [:]
     private var pendingValue: [RadioControl: Int] = [:]
     private var throttleTasks: [RadioControl: Task<Void, Never>] = [:]
-    /// Dziennik komunikacji CAT - osobny obiekt, obserwowany tylko przez zakładkę LOG CAT. Jako właściwość
+    /// Dziennik komunikacji CAT - osobny obiekt, obserwowany tylko przez okno „Dziennik CAT”. Jako właściwość
     /// publikowana tego obiektu każdy wpis (także odpowiedzi z odpytywania) przebudowywał wszystkie widoki
     /// zależne od radia - suwaki, przyciski, panele - i blokował główny wątek (pomiar Instruments).
     let logModel = CATLogModel()
@@ -594,6 +581,7 @@ final class CATClient: ObservableObject {
 
     private func appendLog(_ line: String) {
         logModel.lines.append(line)
+        EventLog.shared.add("CAT", line)
         if logModel.lines.count > 60 { logModel.lines.removeFirst(logModel.lines.count - 60) }
     }
 }

@@ -567,6 +567,14 @@ Skrypt wypisuje sumę SHA-256 obrazu - testerzy mogą sprawdzić, że plik dotar
 
 
 
+## Log dla autora (testerzy)
+
+Menu Pomoc → „Wyślij log do autora…” (`TesterLogView.swift`): opis testera, `DiagnosticsHub.report()`, skrót ostatniej
+awarii z raportu macOS (`CrashReport`) i dziennik zdarzeń z dysku (`EventLog`, `~/Library/Logs/FT710Control`, 2 × 512 kB).
+`LogPrivacy` usuwa loginy, e-maile, imię, QTH i nazwę użytkownika Maca. Program sam niczego nie wysyła. Przycisk
+„Wyślij e-mailem…” pojawia się, gdy aplikację zbudowano z adresem (nie ma go w repozytorium):
+`FT710_LOG_EMAIL="adres@example.com" ./make_dmg.sh`.
+
 ## Wiki GitHub (generowane z pomocy programu)
 
 Strony wiki powstają z `Sources/FT710Control/Help.swift` – wiki zawsze mówi to samo co pomoc w programie.

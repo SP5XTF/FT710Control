@@ -110,7 +110,9 @@ final class AudioManager: ObservableObject {
     /// przez paski poziomu, żeby nie przerysowywać całego okna.
     let levels = AudioLevels()
     var txLevel: Float { levels.tx }
-    @Published var message: String?
+    @Published var message: String? {
+        didSet { if let message, message != oldValue { EventLog.shared.add("AUDIO", message) } }
+    }
 
     /// Widmo i waterfall liczone z dźwięku odbiornika (działa, gdy odsłuch jest włączony).
     let spectrum: SpectrumModel
@@ -318,7 +320,7 @@ final class AudioManager: ObservableObject {
                     try rx.start(inputID: radioIn, outputID: speakerOut)
                     rx.muted = keyed
                     message = nil
-                    NSLog("FT710Control: odsłuch uruchomiony ponownie (%@)", reason)
+                    EventLog.shared.add("AUDIO", "odsłuch uruchomiony ponownie (\(reason))")
                 } catch {
                     message = L("Odsłuch: ponowne uruchamianie ({1}) - {2}", reason, error.localizedDescription)
                 }

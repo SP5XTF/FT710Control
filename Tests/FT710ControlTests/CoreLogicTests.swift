@@ -936,4 +936,69 @@ final class CoreLogicTests: XCTestCase {
         q.extra["SIG_INFO"] = "US-0062@US-NC, US-0099"
         XCTAssertEqual(POTAManager.parkRefs(of: q), ["US-0062", "US-0099"])
     }
+
+    // MARK: - Log dla autora
+
+    /// Dziennik zdarzeń: wpisy zostają po ponownym otwarciu, stary plik jest zastępowany, brak normalnego zamknięcia widać.
+    func testEventLog() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("log-\(UUID())", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let first = EventLog(folder: folder, limit: 2000)
+        first.start(version: "1")
+        first.add("CAT", "pierwszy\nwpis")
+        XCTAssertTrue(first.recent().contains("[CAT] pierwszy wpis\n"))
+        XCTAssertFalse(first.recent().contains("bez normalnego zamknięcia"))
+
+        let second = EventLog(folder: folder, limit: 2000)                 // jak po awarii: bez finish()
+        second.start(version: "2")
+        XCTAssertTrue(second.recent().contains("bez normalnego zamknięcia"))
+        XCTAssertTrue(second.recent().contains("pierwszy wpis"), "wpisy sprzed awarii zostają")
+        for i in 0..<200 { second.add("TEST", "wpis \(i)") }
+        XCTAssertTrue(second.recent().hasSuffix("wpis 199\n"))
+        let tail = second.recent(maxBytes: 300)
+        XCTAssertLessThanOrEqual(tail.utf8.count, 300)
+        XCTAssertTrue(tail.hasPrefix("20"), "od początku wiersza")
+        second.finish()
+        let sizes = try FileManager.default.contentsOfDirectory(atPath: folder.path).map {
+            try Data(contentsOf: folder.appendingPathComponent($0)).count
+        }
+        XCTAssertEqual(sizes.count, 2, "dwa pliki, znacznik działania usunięty")
+        XCTAssertLessThanOrEqual(sizes.max() ?? 0, 2000)
+
+        let third = EventLog(folder: folder, limit: 100_000)
+        third.start(version: "3")
+        XCTAssertFalse(third.recent().contains("bez normalnego zamknięcia"), "po finish() start jest czysty")
+        third.finish()
+    }
+
+    func testLogPrivacy() {
+        XCTAssertEqual(LogPrivacy.setting("svc.clublog.account", "jan@example.com"), "***")
+        XCTAssertEqual(LogPrivacy.setting("qrzUsername", "SP0ABC"), "***")
+        XCTAssertEqual(LogPrivacy.setting("clusterLogin", "SP0ABC"), "***")
+        XCTAssertEqual(LogPrivacy.setting("myName", "Jan"), "***")
+        XCTAssertEqual(LogPrivacy.setting("myGrid", "KO02AB"), "KO02")
+        XCTAssertEqual(LogPrivacy.setting("alerts.soundName", "Glass"), "Glass")
+        XCTAssertEqual(LogPrivacy.setting("myCall", "SP0ABC"), "SP0ABC")
+        XCTAssertEqual(LogPrivacy.clean("jan@example.com /Users/jan/Library https://ab-cd.trycloudflare.com 14074000"),
+                       "*** /Users/***/Library https://***.trycloudflare.com 14074000")
+    }
+
+    func testCrashSummary() {
+        let ips = """
+        {"app_version":"1.0.2","build_version":"5","os_version":"macOS 27.2"}
+        {"exception":{"type":"EXC_BAD_ACCESS"},"faultingThread":1,"usedImages":[{"name":"FT710Control"}],
+         "threads":[{"frames":[]},{"frames":[{"imageIndex":0,"imageOffset":255,"symbol":"tick","symbolLocation":12},{"imageIndex":0,"imageOffset":255}]}]}
+        """
+        let text = CrashReport.summary(ips)
+        XCTAssertTrue(text.contains("EXC_BAD_ACCESS"))
+        XCTAssertTrue(text.contains("0  FT710Control  tick + 12"))
+        XCTAssertTrue(text.contains("1  FT710Control  0xff"))
+        XCTAssertEqual(CrashReport.summary("inny format"), "inny format")
+    }
+
+    @MainActor
+    func testIssueURL() {
+        let url = TesterLog.issueURL(description: "A+B & C")?.absoluteString ?? ""
+        XCTAssertTrue(url.hasPrefix("https://github.com/sp5xtf/FT710Control/issues/new?body=A%2BB%20%26%20C"), url)
+    }
 }

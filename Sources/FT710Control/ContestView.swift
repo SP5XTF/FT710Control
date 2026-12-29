@@ -215,13 +215,6 @@ struct ContestView: View {
         }
     }
 
-    private func field<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundStyle(.secondary)
-            content().textFieldStyle(.roundedBorder)
-        }
-    }
-
     private func submit() {
         contest.log()
         callFocused = true

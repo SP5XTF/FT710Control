@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Okno „Konfiguracja” (menu programu, ⌘,): wszystkie ustawienia w jednym miejscu, z opisami działów.
-/// Działy korzystają z tych samych widoków co wcześniej zakładki (EKRAN, CAT SHARE, ZDALNIE) i okna -
+/// Działy korzystają z gotowych widoków (skop, CAT Share, praca zdalna) i okien -
 /// każde ustawienie istnieje w programie raz. Obiekty okna głównego (radio, praca zdalna, CAT Share) przez
 /// rejestr DiagnosticsHub (okno Konfiguracji jest osobnym oknem).
 struct ConfigurationView: View {
@@ -53,7 +53,7 @@ struct ConfigurationView: View {
             case .alerts: return L("Powiadomienia o stacjach i krajach: rodzaje alertów, źródła (DX Cluster, FT8, POTA, QSL), dźwięk, obserwowane znaki.")
             case .catShare: return L("Serwer zgodny z Hamlib rigctld (127.0.0.1:4532): WSJT-X, JTDX i inne programy sterują radiem przez FT-710 Control.")
             case .remote: return L("Praca zdalna z przeglądarki (telefon, tablet, komputer): hasło, sieć domowa, nadawanie zdalne, tunel Cloudflare.")
-            case .program: return L("Język, aktualizacje, kopia ustawień i raport diagnostyczny.")
+            case .program: return L("Język, aktualizacje, kopia ustawień i log dla autora.")
             }
         }
     }
@@ -174,9 +174,10 @@ struct RadioConnectionSettings: View {
     }
 }
 
-/// Dział „Program”: język, aktualizacje, kopia ustawień, raport diagnostyczny.
+/// Dział „Program”: język, aktualizacje, kopia ustawień, log dla autora.
 struct ProgramSettings: View {
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.current.rawValue
+    @Environment(\.openWindow) private var openWindow
     @State private var updateMessage: String?
     @State private var checking = false
 
@@ -209,8 +210,8 @@ struct ProgramSettings: View {
             }
             Text(L("Kopia wszystkich ustawień (bez haseł i bez dziennika) – np. przy przenosinach na nowego Maca."))
                 .font(.caption).foregroundStyle(.secondary)
-            Button(L("Zapisz raport diagnostyczny…")) { DiagnosticsHub.saveWithPanel() }
-            Text(L("Jeden plik do zgłoszenia błędu na GitHubie (bez haseł)."))
+            Button(L("Wyślij log do autora…")) { openWindow(id: "testerlog") }
+            Text(L("Jeden plik do zgłoszenia błędu (bez haseł). Program sam niczego nie wysyła."))
                 .font(.caption).foregroundStyle(.secondary)
             PanelPlacementSettings()
         }

@@ -214,7 +214,6 @@ final class FT8Manager: ObservableObject {
     @Published var activity: [FTDecode] = []
     @Published private(set) var lastCount = 0
     @Published private(set) var lastDecodeSeconds = 0.0
-    @Published private(set) var audioReceiving = false
     @Published private(set) var medianDT: Double?
     @Published private(set) var clockOffset: Double?
     @Published private(set) var clockStatus = ""
@@ -282,9 +281,6 @@ final class FT8Manager: ObservableObject {
         }
         receiver.onWaterfall = { [weak waterfall] frame in
             Task { @MainActor in waterfall?.frame = frame }
-        }
-        receiver.onAudioState = { [weak self] receiving in
-            Task { @MainActor in self?.audioReceiving = receiving }
         }
         audio.sampleTap.set("ft8") { [receiver] samples, rate in receiver.append(samples, sampleRate: rate) }
         observers.append(logbook.$qsos.sink { [weak self] _ in

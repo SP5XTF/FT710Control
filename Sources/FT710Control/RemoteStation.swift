@@ -292,7 +292,6 @@ final class RemoteStation: ObservableObject {
             "m": cat.modeName,
             "mc": cat.modeCode,
             "tx": cat.transmitting,
-            "rk": remoteKeyed,
             "allowTX": allowTX,
             "txHere": client.isLoopback,
             "audioRX": remoteAudio.rxRunning,
@@ -451,7 +450,7 @@ final class RemoteStation: ObservableObject {
             f.dateFormat = "HHmmss"
             let list = recent.map { d -> [String: Any] in
                 let color = d.toMe ? FTHighlight.myCall.hex : (d.highlights.first?.hex ?? "")
-                return ["id": d.id.uuidString, "t": f.string(from: d.slot), "snr": d.snr, "dt": d.dt, "f": d.freq,
+                return ["id": d.id.uuidString, "t": f.string(from: d.slot), "snr": d.snr, "f": d.freq,
                         "txt": d.text, "col": color, "me": d.toMe, "dx": d.country]
             }
             send(["t": "ft8", "list": list])
@@ -889,6 +888,7 @@ final class RemoteStation: ObservableObject {
     }
 
     private func appendLog(_ line: String) {
+        EventLog.shared.add("ZDALNIE", line)
         let time = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium)
         log.append("\(time)  \(line)")
         if log.count > 30 { log.removeFirst(log.count - 30) }

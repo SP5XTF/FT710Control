@@ -14,6 +14,9 @@ DISPLAY_NAME="FT-710 Control"
 BUNDLE_ID="com.ft710control.app"
 VERSION=$(grep -o 'programVersion = "[^"]*"' Sources/FT710Control/ADIF.swift | cut -d'"' -f2)
 BUILD_NUMBER=$(date +%Y%m%d%H%M)
+# Adres dla przycisku „Wyślij e-mailem…” w oknie logu: FT710_LOG_EMAIL=adres@example.com albo adres z FT710_CONTACT.
+# Bez adresu przycisku nie ma (zostają: Udostępnij, Zapisz plik, GitHub).
+LOG_EMAIL=$(printf '%s' "${FT710_LOG_EMAIL:-${FT710_CONTACT:-}}" | grep -oE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' | head -1 || true)
 
 INSTALL=0
 UNIVERSAL=0
@@ -91,6 +94,7 @@ cat > "${APP}/Contents/Info.plist" <<PLIST
     <key>CFBundleVersion</key><string>${BUILD_NUMBER}</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+    <key>FT710LogEmail</key><string>${LOG_EMAIL}</string>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key>

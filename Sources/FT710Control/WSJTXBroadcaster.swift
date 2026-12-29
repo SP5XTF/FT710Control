@@ -41,7 +41,7 @@ final class WSJTXBroadcaster {
         let host = (d.string(forKey: Self.hostKey) ?? "127.0.0.1").trimmingCharacters(in: .whitespaces)
         let port = d.object(forKey: Self.portKey) as? Int ?? Self.defaultPort
         guard let address = Self.resolve(host.isEmpty ? "127.0.0.1" : host, port: UInt16(clamping: port)) else {
-            NSLog("UDP WSJT-X: nieznany adres %@", host)
+            EventLog.shared.add("UDP", "nieznany adres \(host)")
             return
         }
         target = address

@@ -68,7 +68,7 @@ Polish version below – [wersja polska](#po-polsku).
 - **Remote operation from a browser** (iPhone, iPad, any computer): audio both ways, PTT, scope, VFO,
   filters, CW, **FT8**, log, cluster – over **Tailscale** or a **Cloudflare tunnel** (no app on the phone).
 - **CAT Share** (rigctld) for WSJT-X, JTDX, JS8Call and other programs. **Settings backup/restore** and a
-  one-click **diagnostic report**. Polish and English interface.
+  one-click **log for the author**. Polish and English interface.
 
 ## Requirements
 
@@ -110,8 +110,7 @@ Developer notes (in Polish): [DEVELOPMENT.md](DEVELOPMENT.md).
 
 Open an [Issue](https://github.com/sp5xtf/FT710Control/issues) with the program version, macOS version, Mac
 model, what you did, what happened and a screenshot. For radio problems add the contents of the **Help → CAT log**
-window; for the scope – **USB diagnostics** and the scope **Log**. Easiest: **Help → Save diagnostic report…** – one file with all of this, without passwords. If the program quits, attach the crash
-report (**Console → Crash Reports → FT710Control-….ips**).
+window; for the scope – **USB diagnostics** and the scope **Log**. Easiest: **Help → Send log to the author…** – one file with all of this, including a summary of the last crash, without passwords.
 
 ## License
 

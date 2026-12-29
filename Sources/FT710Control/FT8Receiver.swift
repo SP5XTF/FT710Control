@@ -155,8 +155,6 @@ final class FT8Receiver: @unchecked Sendable {
 
     var onDecodes: (@Sendable (_ slot: Date, _ decodes: [FTRawDecode], _ seconds: Double) -> Void)?
     var onWaterfall: (@Sendable (FTWaterfallFrame) -> Void)?
-    /// Brak dźwięku albo jego przerwa - do komunikatu w zakładce.
-    var onAudioState: (@Sendable (_ receiving: Bool) -> Void)?
 
     func configure(mode: FTMode, depth: Int, enabled: Bool, myCall: String) {
         lock.lock()
@@ -227,7 +225,6 @@ final class FT8Receiver: @unchecked Sendable {
             anchor = estimate
             firstIndex = totalOut - Int64(out.count)
             samples = out
-            onAudioState?(true)
         }
         lastChunkTime = now
         let excess = samples.count - Int(Self.keepSeconds * Resampler12k.outputRate)
@@ -244,10 +241,7 @@ final class FT8Receiver: @unchecked Sendable {
         let s = settings
         guard s.enabled else { return }
         let now = Date().timeIntervalSince1970
-        if lastChunkTime > 0, now - lastChunkTime > 2 {
-            lastChunkTime = 0
-            onAudioState?(false)
-        }
+        if lastChunkTime > 0, now - lastChunkTime > 2 { lastChunkTime = 0 }
         let period = s.mode.period
         let slotStart = (now / period).rounded(.down) * period
         guard now - slotStart >= s.mode.decodeAt, slotStart != lastDecodedSlot, !decoding else { return }

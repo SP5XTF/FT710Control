@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Zakładka EKRAN: wygląd skopu RF - paleta waterfalla, linia widma, tryb 2D / 3D.
+/// Konfiguracja → Skop i wodospad: wygląd skopu RF - paleta waterfalla, linia widma, tryb 2D / 3D.
 /// Zmiany widać od razu na skopie nad zakładkami i są zapamiętywane.
 struct DisplayView: View {
     @ObservedObject var display: DisplaySettings

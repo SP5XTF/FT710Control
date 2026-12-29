@@ -10,7 +10,7 @@ struct ContentView: View {
     // Skop, CAT Share i praca zdalna: tworzone raz, ale NIE obserwowane przez okno - ich częste publikacje
     // (liczniki co sekundę, dzienniki przy każdym zapytaniu CAT Share) przebudowywały całe okno (pomiar
     // Instruments). Ich stan pokazują małe widoki, które obserwują je same (RFScopeView, LiveStatusText,
-    // ConnectionBadges, CATShareSection, zakładka ZDALNIE).
+    // ConnectionBadges, CATShareSection, dział Praca zdalna).
     @StateObject private var shareBox = Unobserved(CATShareServer())
     @StateObject private var rfScopeBox = Unobserved(RFScopeController())
     @StateObject private var remoteBox = Unobserved(RemoteStation())
@@ -203,7 +203,7 @@ struct ContentView: View {
         }
         .onAppear {
             UpdateChecker.shared.startAutomatic()       // nowa wersja na GitHub - przy starcie i raz na dobę
-            // raport diagnostyczny (menu Pomoc) - stan radia, skopu, dźwięku, FT8, pracy zdalnej
+            // log dla autora (menu Pomoc) - stan radia, skopu, dźwięku, FT8, pracy zdalnej
             let hub = DiagnosticsHub.shared
             hub.cat = cat; hub.scope = rfScope; hub.audio = audio; hub.ft8 = ft8Holder.manager
             hub.remote = remote; hub.catShare = shareBox.value
@@ -1354,7 +1354,7 @@ struct ContentView: View {
 
 }
 
-/// Zakładka LOG CAT: obserwuje tylko dziennik CAT (nie całe radio).
+/// Treść okna „Dziennik CAT”: obserwuje tylko dziennik CAT (nie całe radio).
 struct CATLogView: View {
     @ObservedObject var log: CATLogModel
 
@@ -1623,7 +1623,7 @@ struct ConnectionBadges: View {
     }
 }
 
-/// Zakładka CAT SHARE - obserwuje tylko serwer CAT Share (dziennik zapytań zmienia się często).
+/// Konfiguracja → CAT Share: obserwuje tylko serwer CAT Share (dziennik zapytań zmienia się często).
 struct CATShareSection: View {
     @ObservedObject var share: CATShareServer
 
@@ -1705,7 +1705,7 @@ struct StatusAudioControl: View {
 }
 
 
-/// Menu Pomoc → „Dziennik CAT”: osobne okno z komunikacją z radiem (wcześniej zakładka LOG CAT).
+/// Menu Pomoc → „Dziennik CAT”: osobne okno z komunikacją z radiem.
 struct CATLogWindow: View {
     var body: some View {
         Group {

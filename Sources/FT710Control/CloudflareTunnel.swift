@@ -111,7 +111,7 @@ final class CloudflareTunnel: ObservableObject {
     }
 }
 
-/// Zakładka ZDALNIE: dostęp przez internet tunelem Cloudflare - druga droga obok Tailscale.
+/// Konfiguracja → Praca zdalna: dostęp przez internet tunelem Cloudflare - druga droga obok Tailscale.
 struct CloudflareTunnelBox: View {
     @ObservedObject var remote: RemoteStation
     @ObservedObject var tunnel = CloudflareTunnel.shared

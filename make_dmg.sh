@@ -2,11 +2,12 @@
 # Buduje obraz .dmg: aplikacja + skrót do folderu Aplikacje + instrukcje dla użytkowników
 # (PL i EN: wymagania, instalacja, pierwsze uruchomienie, ustawienia radia, dodatkowe pliki) + licencje.
 #
-# Użycie:   ./make_dmg.sh                -> dist/FT710Control-<wersja>.dmg (np. FT710Control-1.0.1.dmg)
+# Użycie:   ./make_dmg.sh                -> dist/FT710Control-<wersja>.dmg (np. FT710Control-1.0.2.dmg)
 #           ./make_dmg.sh --universal    -> wersja dla Maców Apple Silicon i Intel (wymaga pełnego Xcode)
 #           ./make_dmg.sh --no-build     -> bez ponownej kompilacji (z istniejącego build/FT710Control.app)
 #           ./make_dmg.sh --no-ftdi      -> świadomie BEZ bibliotek FTDI (skop nie zadziała bez ręcznej instalacji)
 # Kontakt w instrukcji:  FT710_CONTACT="SP5XTF, adres@example.com" ./make_dmg.sh
+#   (adres e-mail z kontaktu dostaje też przycisk „Wyślij e-mailem…” w oknie logu)
 set -euo pipefail
 cd "$(dirname "$0")"
 

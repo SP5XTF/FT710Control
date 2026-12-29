@@ -56,7 +56,7 @@ final class SpectrumModel: ObservableObject {
     private var rowPeak: [Float] = []
     private var smoothed: [Float] = []
     private var lookup: [UInt32] = WaterfallPalette.classic.lookupTable()
-    /// Paleta waterfalla (z zakładki EKRAN); zmiana przemalowuje od razu cały obraz.
+    /// Paleta waterfalla (z Konfiguracji); zmiana przemalowuje od razu cały obraz.
     var palette: WaterfallPalette = .classic {
         didSet {
             guard palette != oldValue else { return }

@@ -112,7 +112,7 @@ Polski / English wybierasz w pasku stanu. Zmiana działa od razu, bez rozłącza
 • **Wąskie okno** (od 1280 pt – mieści się na MacBooku Air bez zewnętrznego monitora): VFO-B pokazuje się jednym wierszem pod VFO-A (częstotliwość, tryb, TX przy SPLIT), a zakładki, które się nie mieszczą, są w menu **WIĘCEJ ▾** na końcu paska (wybrana pokazuje tam swoją nazwę).
 
 **Konfiguracja** (menu programu → **Konfiguracja…**, ⌘,)
-• Wszystkie ustawienia w jednym oknie, z opisem każdego działu: **Stacja** (profil, konta QRZ/HamQTH), **Radio i CAT** (port, prędkość, automatyczne łączenie, limit czasu nadawania), **Skop i wodospad**, **DX Cluster** (węzeł, logowanie, filtry), **FT8/FT4** (opcje sekwencji, PSKReporter), **CW – kluczowanie** (linia portu albo klucz radia, sprawdzenie radia), **Dziennik i serwisy** (LoTW, eQSL, QRZ, Club Log, HRDLog, WRL), **Alerty**, **CAT Share**, **Praca zdalna** (z tunelem Cloudflare) i **Program** (język, aktualizacje, kopia ustawień, raport diagnostyczny).
+• Wszystkie ustawienia w jednym oknie, z opisem każdego działu: **Stacja** (profil, konta QRZ/HamQTH), **Radio i CAT** (port, prędkość, automatyczne łączenie, limit czasu nadawania), **Skop i wodospad**, **DX Cluster** (węzeł, logowanie, filtry), **FT8/FT4** (opcje sekwencji, PSKReporter), **CW – kluczowanie** (linia portu albo klucz radia, sprawdzenie radia), **Dziennik i serwisy** (LoTW, eQSL, QRZ, Club Log, HRDLog, WRL), **Alerty**, **CAT Share**, **Praca zdalna** (z tunelem Cloudflare) i **Program** (język, aktualizacje, kopia ustawień, log dla autora).
 • Dawne zakładki EKRAN, CAT SHARE i ZDALNIE są teraz działami Konfiguracji. Ustawienia pracy (np. opcje FT8, kluczowanie CW, filtry DSP) zostają też w zakładkach, gdzie są potrzebne przy pracy.
 """,
                   bodyEN: """
@@ -145,7 +145,7 @@ Polski / English is selected in the status bar. The change is immediate and does
 • **Narrow window** (from 1280 pt – fits a MacBook Air without an external monitor): VFO-B is shown as one row under VFO-A (frequency, mode, TX with SPLIT), and tabs that do not fit are in the **MORE ▾** menu at the end of the bar (the selected one shows its name there).
 
 **Configuration** (program menu → **Configuration…**, ⌘,)
-• All settings in one window, with a description of each section: **Station** (profile, QRZ/HamQTH accounts), **Radio and CAT** (port, speed, automatic connection, transmit time limit), **Scope and waterfall**, **DX Cluster** (node, login, filters), **FT8/FT4** (sequence options, PSKReporter), **CW – keying** (port line or the radio's keyer, radio check), **Log and services** (LoTW, eQSL, QRZ, Club Log, HRDLog, WRL), **Alerts**, **CAT Share**, **Remote operation** (with the Cloudflare tunnel) and **Program** (language, updates, settings backup, diagnostic report).
+• All settings in one window, with a description of each section: **Station** (profile, QRZ/HamQTH accounts), **Radio and CAT** (port, speed, automatic connection, transmit time limit), **Scope and waterfall**, **DX Cluster** (node, login, filters), **FT8/FT4** (sequence options, PSKReporter), **CW – keying** (port line or the radio's keyer, radio check), **Log and services** (LoTW, eQSL, QRZ, Club Log, HRDLog, WRL), **Alerts**, **CAT Share**, **Remote operation** (with the Cloudflare tunnel) and **Program** (language, updates, settings backup, log for the author).
 • The former DISPLAY, CAT SHARE and REMOTE tabs are now Configuration sections. Operating settings (e.g. FT8 options, CW keying, DSP filters) also stay in the tabs where they are needed while operating.
 """),
 
@@ -1461,8 +1461,10 @@ iPhone: if you hear nothing, check the volume; the page also tries to play in si
 
 **Odzyskanie dziennika** – w oknie dziennika kliknij **Przywróć z kopii…** i wybierz kopię. Ręcznie: kopie są w `~/Library/Application Support/FT710Control/` (`logbook-kopia.json`, `logbook-przed-….json`) – zamknij program, zmień nazwę wybranej kopii na `logbook.json` i uruchom program ponownie. Gdy dysk Maca uległ awarii: kopie dnia są w iCloud Drive (folder **FT-710 Control/Kopie dziennika**) – na nowym komputerze przywróć je przez **Przywróć z kopii…**, a plik `dziennik-najnowszy.adi` zaimportujesz do dowolnego programu.
 
-**Raport diagnostyczny** (menu **Pomoc → Zapisz raport diagnostyczny…**)
-• Jeden plik tekstowy do dołączenia do zgłoszenia błędu na GitHubie (Issues): wersja programu, macOS, model Maca, stan połączenia z radiem, ostatnie wpisy dziennika CAT i skopu, urządzenia dźwiękowe, stan FT8, pracy zdalnej i CAT Share oraz ustawienia – **bez haseł**. Zapisz go zaraz po wystąpieniu problemu, przed zamknięciem programu.
+**Log dla autora** (menu **Pomoc → Wyślij log do autora…**, także Konfiguracja → Program)
+• Opisz, co się stało, i wybierz: **Wyślij e-mailem…** (gdy ta wersja ma wpisany adres autora), **Udostępnij…** (Mail, Wiadomości, AirDrop), **Zapisz plik…** albo **Zgłoś na GitHubie…** (zapisuje plik i otwiera formularz – plik przeciągnij do niego; zgłoszenia są publiczne). Program sam niczego nie wysyła, a całą treść widać przed wysłaniem.
+• Plik zawiera: wersję programu, macOS, model Maca, stan radia, skopu, dźwięku, FT8, pracy zdalnej i CAT Share, ustawienia, skrót ostatniej awarii (do 14 dni) i dziennik zdarzeń. **Bez** haseł, loginów, adresów e-mail, imienia i QTH; lokator jest skrócony do 4 znaków. Znaki wywoławcze i częstotliwości zostają.
+• Dziennik zdarzeń jest też na dysku (`~/Library/Logs/FT710Control`, najwyżej ok. 1 MB), więc log można wysłać również po awarii i ponownym uruchomieniu programu.
 """,
                   bodyEN: """
 **“No response” after connecting** – choose the other port of the pair, check CAT RATE = 38400 on the radio and the speed in the status bar.
@@ -1485,8 +1487,10 @@ iPhone: if you hear nothing, check the volume; the page also tries to play in si
 
 **Restoring the logbook** – in the logbook window click **Restore from backup…** and choose a backup. Manually: backups are in `~/Library/Application Support/FT710Control/` (`logbook-kopia.json`, `logbook-przed-….json`) – quit the program, rename the chosen backup to `logbook.json` and start the program again. If the Mac's disk failed: daily backups are in iCloud Drive (folder **FT-710 Control/Kopie dziennika**) – on a new computer restore them with **Restore from backup…**, and `dziennik-najnowszy.adi` can be imported into any program.
 
-**Diagnostic report** (menu **Help → Save diagnostic report…**)
-• One text file to attach to a bug report on GitHub (Issues): program version, macOS, Mac model, the radio connection state, the latest CAT and scope log entries, audio devices, the FT8, remote operation and CAT Share state, and the settings – **without passwords**. Save it right after the problem occurs, before quitting the program.
+**Log for the author** (menu **Help → Send log to the author…**, also Configuration → Program)
+• Describe what happened and choose: **Send by e-mail…** (when this build has the author's address), **Share…** (Mail, Messages, AirDrop), **Save file…** or **Report on GitHub…** (saves the file and opens the form – drag the file into it; issues are public). The program sends nothing by itself, and you see the whole content before sending.
+• The file contains: the program version, macOS, Mac model, the state of the radio, scope, audio, FT8, remote operation and CAT Share, the settings, a summary of the last crash (up to 14 days old) and the event log. **No** passwords, logins, e-mail addresses, name or QTH; the locator is shortened to 4 characters. Callsigns and frequencies stay.
+• The event log is also kept on disk (`~/Library/Logs/FT710Control`, about 1 MB at most), so you can send the log after a crash and a restart too.
 """),
 
         HelpTopic(id: "about", icon: "info.circle", titlePL: "O programie", titleEN: "About",

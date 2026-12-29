@@ -53,7 +53,7 @@ final class FT4222Library {
 
     private static var cached: FT4222Library?
     /// Próby odrzucone przed udanym załadowaniem (ścieżka – przyczyna), np. biblioteka wbudowana w aplikację
-    /// nie dała się załadować i użyto tej z /usr/local/lib. Trafiają do dziennika skopu i raportu diagnostycznego.
+    /// nie dała się załadować i użyto tej z /usr/local/lib. Trafiają do dziennika skopu i logu dla autora.
     private(set) static var skippedCandidates: [String] = []
     private static let cacheLock = NSLock()
 

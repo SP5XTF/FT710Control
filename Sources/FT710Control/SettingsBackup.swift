@@ -147,7 +147,8 @@ final class DiagnosticsHub {
     /// Start programu (rejestracja okna głównego) - czas działania w raporcie.
     private(set) var startedAt = Date()
 
-    /// Raport tekstowy: wersja, system, stan radia, skopu, dźwięku, FT8, pracy zdalnej, dzienniki i ustawienia bez haseł.
+    /// Raport tekstowy: wersja, system, stan radia, skopu, dźwięku, FT8, pracy zdalnej, dzienniki, ostatnia awaria,
+    /// zdarzenia z dysku i ustawienia - bez haseł i prywatnych danych (`LogPrivacy`).
     func report() -> String {
         var lines: [String] = []
         func section(_ title: String) { lines.append(""); lines.append("== \(title) ==") }
@@ -211,29 +212,21 @@ final class DiagnosticsHub {
             lines.append(contentsOf: catShare.log.suffix(30))
         } else { lines.append("–") }
 
+        section(L("Ostatnia awaria programu"))
+        if let crash = CrashReport.latest() {
+            lines.append(ISO8601DateFormatter().string(from: crash.date)); lines.append(crash.text)
+        } else { lines.append("–") }
+
         section(L("Ustawienia (bez haseł)"))
         for (key, value) in SettingsBackup.currentSettings().sorted(by: { $0.key < $1.key }) {
-            var text = "\(value)".replacingOccurrences(of: "\n", with: " ")
+            var text = LogPrivacy.setting(key, "\(value)".replacingOccurrences(of: "\n", with: " "))
             if text.count > 300 { text = String(text.prefix(300)) + "…" }
             lines.append("\(key) = \(text)")
         }
-        return lines.joined(separator: "\n") + "\n"
-    }
 
-    @MainActor
-    static func saveWithPanel() {
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.plainText]
-        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
-        panel.nameFieldStringValue = "FT710Control-\(L("raport"))-\(stamp).txt"
-        panel.message = L("Dołącz ten plik do zgłoszenia na GitHubie (Issues) - nie zawiera haseł")
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try shared.report().write(to: url, atomically: true, encoding: .utf8)
-            NSWorkspace.shared.activateFileViewerSelecting([url])
-        } catch {
-            SettingsBackup.info(L("Nie udało się zapisać raportu"), error.localizedDescription)
-        }
+        section(L("Dziennik zdarzeń (czas UTC)"))
+        lines.append(EventLog.shared.recent())
+        return LogPrivacy.clean(lines.joined(separator: "\n")) + "\n"
     }
 
     static func sysctl(_ name: String) -> String {
@@ -245,10 +238,11 @@ final class DiagnosticsHub {
     }
 }
 
-/// Menu Plik: kopia ustawień; menu Pomoc: raport diagnostyczny.
+/// Menu Plik: kopia ustawień; menu Pomoc: log dla autora.
 struct SettingsCommands: Commands {
     /// Zmiana języka w programie od razu odświeża te pozycje menu.
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.current.rawValue
+    @Environment(\.openWindow) private var openWindow
     var body: some Commands {
         CommandGroup(after: .newItem) {
             Divider()
@@ -256,7 +250,7 @@ struct SettingsCommands: Commands {
             Button(L("Przywróć ustawienia programu…")) { SettingsBackup.restoreWithPanel() }
         }
         CommandGroup(after: .help) {
-            Button(L("Zapisz raport diagnostyczny…")) { DiagnosticsHub.saveWithPanel() }
+            Button(L("Wyślij log do autora…")) { openWindow(id: "testerlog") }
         }
     }
 }

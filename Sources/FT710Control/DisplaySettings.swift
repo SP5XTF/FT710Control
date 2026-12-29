@@ -88,7 +88,7 @@ enum WaterfallMode: String, CaseIterable, Identifiable {
     var name: String { self == .flat ? L("2D – waterfall") : L("3D – perspektywa") }
 }
 
-/// Ustawienia wyglądu skopu (zakładka EKRAN), zapamiętywane. Warstwa rysująca skop subskrybuje je
+/// Ustawienia wyglądu skopu (Konfiguracja → Skop i wodospad), zapamiętywane. Warstwa rysująca skop subskrybuje je
 /// bezpośrednio - zmiana nie przelicza okna SwiftUI.
 @MainActor
 final class DisplaySettings: ObservableObject {
